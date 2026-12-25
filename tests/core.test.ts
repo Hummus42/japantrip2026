@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import sample from '../src/data/sample-trip.json'
 import { fromBackup, Store, toBackup, type Op, type Remote } from '../src/lib/store'
 import { countdown, currentDay, endOf, jstClock, phase, sortActs, startOf } from '../src/lib/time'
-import { both, safeUrl } from '../src/lib/format'
+import { both, clock, safeUrl } from '../src/lib/format'
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } }
 const data = fromBackup(sample), S = data.settings.trip as any, days = Object.values(data.days).sort((a, b) => a.n - b.n) as any, A = data.activities as any
 /** An in-memory shared database that can be switched off. */
@@ -32,6 +32,7 @@ describe('time', () => {
   it('counts down and stops at zero', () => { expect(countdown(90061000, 0)).toEqual({ d: 1, h: 1, m: 1, s: 1 }); expect(countdown(0, 5)).toEqual({ d: 0, h: 0, m: 0, s: 0 }) })
 })
 describe('format', () => {
+  it('accepts only 24-hour times', () => { expect(['9:30', '0930', '18.05', '24:00', '6 PM', '12:61'].map(clock)).toEqual(['09:30', '09:30', '18:05', null, null, null]) })
   it('blocks links that are not web links', () => { expect(safeUrl('javascript:alert(1)')).toBeNull(); expect(safeUrl('https://a.jp')).toBe('https://a.jp') })
   it('converts both ways and keeps unknowns unknown', () => { expect(both(150, 'JPY', 150)).toEqual({ jpy: 150, usd: 1 }); expect(both(2, 'USD', 150)).toEqual({ jpy: 300, usd: 2 }); expect(both(null, 'JPY', 150)).toEqual({ jpy: null, usd: null }) })
 })

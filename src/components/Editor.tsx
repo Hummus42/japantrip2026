@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useApp, list } from '../ctx'
 import { CATS, CITIES } from '../lib/theme'
 import { STATUSES, type Coll, type Item, type Place, type Reservation } from '../lib/types'
-import { num, uid } from '../lib/format'
+import { clock, num, uid } from '../lib/format'
 import { Dialog } from './ui'
 
 type F = [name: string, label: string, type: 'text' | 'area' | 'date' | 'time' | 'num' | 'url' | 'check' | 'select' | 'photo', opts?: [string, string][]]
@@ -59,6 +59,8 @@ export function Editor({ coll, item, isNew, onClose }: { coll: Coll; item: Item;
     if (!String(v[first] ?? '').trim()) return setErr(`Add a name in "${fields[0][1]}" first.`)
     const out = { ...v }
     for (const [k, l, t] of fields) if (t === 'num') { const n = num(v[k]); if (v[k] !== '' && v[k] != null && n == null) return setErr(`"${l}" must be a number.`); if (n != null && n < 0 && k !== 'lat' && k !== 'lng') return setErr(`"${l}" cannot be negative.`); out[k] = n }
+    // A plain field rather than the phone's time picker, which shows AM and PM on US phones.
+    for (const [k, l, t] of fields) if (t === 'time' && v[k]) { const c = clock(v[k]); if (!c) return setErr(`"${l}" must be a 24-hour time, such as 18:30.`); out[k] = c }
     if (coll === 'settings' && !(out.rate > 0)) return setErr('The exchange rate must be above zero.')
     if (coll === 'activities' && !out.date) return setErr('Choose a day.')
     store.put(coll, out); onClose(); say(isNew ? 'Added' : 'Saved', isNew ? () => store.remove(coll, out.id) : () => store.put(coll, item))
@@ -77,7 +79,7 @@ export function Editor({ coll, item, isNew, onClose }: { coll: Coll; item: Item;
                 {type === 'area' ? <textarea id={id} rows={3} className="field mt-1" value={val} onChange={e => set(k, e.target.value)} />
                   : type === 'select' ? <select id={id} className="field mt-1" value={val} onChange={e => set(k, e.target.value)}>{opts!.map(([o, l]) => <option key={o} value={o}>{l}</option>)}</select>
                   : type === 'photo' ? <div className="mt-1 flex items-center gap-3">{val && <img src={val} alt="" className="size-16 rounded object-cover" />}<input id={id} type="file" accept="image/*" className="field" onChange={async e => { const f = e.target.files?.[0]; if (f) try { set(k, await shrink(f)) } catch { setErr('That image could not be read. Try a JPEG or PNG.') } }} />{val && <button type="button" className="btn" onClick={() => set(k, '')}>Clear</button>}</div>
-                  : <input id={id} className="field mt-1" type={type === 'num' ? 'text' : type} inputMode={type === 'num' ? 'decimal' : undefined} value={val} onChange={e => set(k, e.target.value)} />}
+                  : <input id={id} className="field mt-1" type={type === 'num' || type === 'time' ? 'text' : type} inputMode={type === 'num' ? 'decimal' : undefined} placeholder={type === 'time' ? '18:30' : undefined} value={val} onChange={e => set(k, e.target.value)} />}
               </div>
             )
           })}

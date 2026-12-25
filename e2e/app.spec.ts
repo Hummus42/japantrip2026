@@ -16,7 +16,7 @@ test('edit, complete, skip, add, move and undo survive a reload', async ({ page 
   await open(page); await page.goto('/#/day/2')
   await page.getByLabel('Completed: Example museum').check()
   const stop = page.locator('#stop-a2'); await stop.getByText('Details and directions').click(); await stop.getByRole('button', { name: 'Edit or move' }).click()
-  await page.getByLabel('Start', { exact: true }).fill('09:15'); await page.getByRole('button', { name: 'Save' }).click(); await expect(stop).toContainText('09:15')
+  await page.getByLabel('Start', { exact: true }).fill('9 am'); await page.getByRole('button', { name: 'Save' }).click(); await expect(page.getByRole('alert')).toContainText('24-hour'); await page.getByLabel('Start', { exact: true }).fill('0915'); await page.getByRole('button', { name: 'Save' }).click(); await expect(stop).toContainText('09:15')
   const lunch = page.locator('#stop-a3'); await lunch.getByText('Details and directions').click(); await lunch.getByRole('button', { name: 'Skip' }).click(); await expect(lunch.getByText('Skipped')).toBeVisible()
   await page.getByRole('button', { name: 'Add a stop' }).click(); await page.getByRole('button', { name: 'Save' }).click(); await expect(page.getByRole('alert')).toContainText('Add a name')
   await page.getByLabel('Activity', { exact: true }).fill('New café'); await page.getByLabel('Start', { exact: true }).fill('15:00'); await page.getByRole('button', { name: 'Save' }).click(); await expect(page.getByRole('heading', { name: 'New café' })).toBeVisible()
