@@ -21,5 +21,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
+      # GitHub sometimes cannot find the upload for a moment, which failed the deploy step.
+      - run: sleep 15
       - id: page
         uses: actions/deploy-pages@v4
