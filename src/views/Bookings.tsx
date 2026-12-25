@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { list, queryOf, useApp } from '../ctx'
 import { Badge, Empty, Ext, Select, Title } from '../components/ui'
+import { Tickets } from '../components/Tickets'
 import { blank } from '../components/Editor'
 import { CITIES } from '../lib/theme'
 import { STATUSES, type Check, type Place, type Reservation, type Status } from '../lib/types'
@@ -33,6 +34,7 @@ export default function Bookings({ start }: { start?: string }) {
             {[['Travelers', r.travelers], ['Per person', yen(r.ppJpy)], ['Total', yen(r.totalJpy)], ['In dollars', r.totalUsd != null ? usd(r.totalUsd) : r.totalJpy != null ? 'about ' + usd(toUsd(r.totalJpy, settings.rate)) : '—'], ['Payment', r.payment], ['Reserve by', r.deadline ? shortDate(r.deadline) : '—'], ['Type', r.type], ['Reference', r.ref ? <Ref v={r.ref} /> : '—']].map(([k, v]) => <div key={k as string}><dt className="text-sm text-ink/70">{k}</dt><dd className="num">{v}</dd></div>)}
           </dl>
           {r.cancel && <p className="mt-3"><span className="text-ink/70">Cancellation:</span> {r.cancel}</p>}{r.notes && <p className="mt-2 whitespace-pre-line">{r.notes}</p>}
+          <div className="mt-2"><Tickets r={r} /></div>
           <div className="mt-2 flex flex-wrap items-center gap-x-5"><label className="flex items-center gap-2 text-sm">Status<select className="field w-auto" value={r.status} onChange={e => store.patch('reservations', r.id, { status: e.target.value as Status })}>{STATUSES.map(s => <option key={s}>{s}</option>)}</select></label>
             <Ext href={r.url}>Website</Ext>{q && <Ext href={mapsUrl(q, 'transit')}>Directions</Ext>}<button className="link" onClick={() => edit('reservations', r)}>Edit</button></div>
         </li>) })}</ul>

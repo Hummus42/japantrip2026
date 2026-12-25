@@ -13,7 +13,7 @@ const c = {
   ],
   reservations: [
     { id: 'r1', name: 'Example flight', type: 'Flight', date: '2030-02-01', time: '12:00', tz: 'ET', city: 'transit', travelers: 2, status: 'Booked', ppJpy: null, totalJpy: null, totalUsd: null, payment: 'Paid', cancel: '', deadline: '', ref: 'SAMPLE', url: '', notes: '' },
-    { id: 'r2', name: 'Example museum tickets', type: 'Attraction', date: '2030-02-02', time: '09:00', city: 'tokyo', travelers: 2, status: 'Not booked', ppJpy: 1500, totalJpy: 3000, totalUsd: null, payment: 'Unpaid', cancel: '', deadline: '', ref: '', url: 'https://example.com', notes: '' },
+    { id: 'r2', name: 'Example museum tickets', type: 'Attraction', date: '2030-02-02', time: '09:00', city: 'tokyo', travelers: 2, status: 'Not booked', ppJpy: 1500, totalJpy: 3000, totalUsd: null, payment: 'Unpaid', cancel: '', deadline: '', ref: '', url: 'https://example.com', notes: '', tickets: [{ label: 'Adult 1', detail: 'SAMPLE-1', qr: 'SAMPLE-1' }, { label: 'Adult 2', detail: 'SAMPLE-2', qr: 'SAMPLE-2' }] },
   ],
   shopping: [{ id: 's1', item: 'Example teapot', store: 'Example store', location: 'Old town', city: 'kyoto', date: '2030-02-03', expected: 4500, actual: null, bought: false, url: '', photo: '', notes: '' }],
   expenses: [{ id: 'e1', label: 'Example flight', cat: 'Flights', planned: 1000, actual: 1000, cur: 'USD', date: '', notes: '' }],

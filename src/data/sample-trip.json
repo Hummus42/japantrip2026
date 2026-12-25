@@ -162,7 +162,19 @@
     "deadline": "",
     "ref": "",
     "url": "https://example.com",
-    "notes": ""
+    "notes": "",
+    "tickets": [
+     {
+      "label": "Adult 1",
+      "detail": "SAMPLE-1",
+      "qr": "SAMPLE-1"
+     },
+     {
+      "label": "Adult 2",
+      "detail": "SAMPLE-2",
+      "qr": "SAMPLE-2"
+     }
+    ]
    }
   ],
   "shopping": [

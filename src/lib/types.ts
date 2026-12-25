@@ -9,7 +9,9 @@ export interface Activity extends Item {
   done: boolean; skipped: boolean; order: number; place?: string; address?: string; photo?: string; resId?: string; url?: string
   transport?: string; cost?: number | null; costCur?: string; costNote?: string; flag?: string; optional?: boolean; priority?: boolean
 }
+export interface Ticket { label: string; detail?: string; qr: string }
 export interface Reservation extends Item {
+  tickets?: Ticket[]
   name: string; type: string; date: string; time: string; tz?: 'JST' | 'ET'; city: CityKey; travelers: number; status: Status; ppJpy: number | null; totalJpy: number | null
   totalUsd: number | null; payment: string; cancel: string; deadline: string; ref: string; url: string; notes: string; place?: string
 }

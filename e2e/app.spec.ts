@@ -59,3 +59,9 @@ test('reloads with no connection', async ({ page, context }) => {
   await page.goto('/'); await page.evaluate(() => navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready)); await page.waitForFunction(() => !!navigator.serviceWorker.controller)
   await page.setInputFiles('#import', FILE); await expect(page.getByRole('heading', { name: 'Stamp book' })).toBeVisible(); await context.setOffline(true); await page.reload(); await expect(page.getByRole('heading', { name: 'Stamp book' })).toBeVisible()
 })
+test('tickets open from the day and the booking, and survive an edit', async ({ page }) => {
+  await open(page); await page.goto('/#/bookings'); const card = page.getByRole('listitem').filter({ hasText: 'Example museum tickets' })
+  await card.getByRole('button', { name: 'Edit' }).click(); await page.getByRole('textbox', { name: 'Notes' }).fill('Edited'); await page.getByRole('button', { name: 'Save' }).click(); await expect(card).toContainText('Edited')
+  await page.goto('/#/day/2'); await page.locator('#stop-a2').getByRole('button', { name: 'Show 2 tickets' }).click(); await expect(page.getByRole('img', { name: 'QR code: Adult 2' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close' }).click(); await expect(page.getByRole('img', { name: 'QR code: Adult 2' })).toHaveCount(0)
+})

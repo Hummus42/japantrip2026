@@ -4,6 +4,7 @@ import type { Activity, CityKey } from '../lib/types'
 import { mapsUrl, toUsd, usd, yen } from '../lib/format'
 import { endOf, startOf } from '../lib/time'
 import { PHOTOS } from '../lib/photos'
+import { Tickets } from './Tickets'
 import { Badge, Cat, Ext, Picture } from './ui'
 
 const MODE: Record<string, string> = { walk: 'On foot', transit: 'Local transit', train: 'By train', bus: 'By bus', taxi: 'By taxi', flight: 'Flight' }
@@ -33,6 +34,7 @@ export function Stop({ a, city }: { a: Activity; city: CityKey }) {
           </div>
           {a.desc && <p className="mt-1 text-ink/85">{a.desc}</p>}
           {(res || a.flag || a.skipped) && <div className="mt-2 flex flex-wrap items-center gap-2">{a.skipped && <span className="badge border-ink/40">Skipped</span>}{res && <a href="#/bookings"><Badge s={res.status} /></a>}{a.flag && <span className="badge whitespace-normal border-gold text-[#6e5010]">{a.flag}</span>}</div>}
+          {res && <div className="mt-1"><Tickets r={res} /></div>}
           {a.notes && <p className="mt-2 whitespace-pre-line border-t border-line pt-2">{a.notes}</p>}
           <details className="mt-1"><summary className="link list-none text-sm">Details and directions</summary>
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 pb-1">
