@@ -470,5 +470,36 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Shibuya_Parco_200220g.jpg"
+ },
+ "pokemon-shibuya": {
+  "alt": "Pokémon Center Shibuya entrance",
+  "author": "Dick Thomas Johnson",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Pok%C3%A9mon_Center_Shibuya_%2852506444865%29.jpg"
+ },
+ "pokemon-skytree": {
+  "alt": "Pokémon Center Skytree Town entrance",
+  "author": "KaiKnight2",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Pok%C3%A9mon_Center_am_Tokio_Skytree_%282024%29.jpg",
+  "pos": "50% 65%"
+ },
+ "pokemon-yokohama": {
+  "alt": "Pokémon Center Yokohama entrance",
+  "author": "Yoh-Plus",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:PokemonCenter_Yokohama_2022.jpg"
+ },
+ "akihabara-station": {
+  "alt": "JR Akihabara Station",
+  "author": "Musashikoganei",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:JR_Akihabara_station_2010.JPG",
+  "pos": "50% 85%",
+  "caption": "JR Akihabara Station. The shop is inside."
  }
 }
