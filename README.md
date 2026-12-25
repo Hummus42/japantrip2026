@@ -78,6 +78,10 @@ npm run privacy-check
 
 `npm run build:standalone` writes `dist-standalone/index.html`, a single file **with the private trip inside it**. It is for your own devices. Never upload it anywhere public.
 
+## Hidden extra
+
+Forty Pokémon are hidden around the app. Who hides where is in `src/lib/hidden.ts`. Sprites load from PokéAPI and are not stored here. Pokémon is © Nintendo, Creatures and GAME FREAK.
+
 ## Credits
 
 Photos are from Wikimedia Commons under their own licenses. Authors, licenses and links are in `src/data/photos.json` and in the app under **Backup and settings**. Map: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. The Japan outline is from Natural Earth (public domain).

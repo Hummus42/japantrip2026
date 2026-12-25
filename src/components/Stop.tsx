@@ -4,6 +4,7 @@ import type { Activity, CityKey } from '../lib/types'
 import { mapsUrl, toUsd, usd, yen } from '../lib/format'
 import { endOf, startOf } from '../lib/time'
 import { PHOTOS } from '../lib/photos'
+import { Hidden } from './Hidden'
 import { Nearby } from './Nearby'
 import { Tickets } from './Tickets'
 import { Badge, Cat, Ext, Picture } from './ui'
@@ -24,7 +25,7 @@ export function Stop({ a, city }: { a: Activity; city: CityKey }) {
       <div className="pt-3 text-right"><Time a={a} /></div>
       <span aria-hidden className="absolute bottom-0 left-[4.75rem] top-0 w-px bg-line" /><i aria-hidden className="absolute left-[calc(4.75rem-5px)] top-[1.35rem] size-[11px] rounded-full ring-4 ring-paper" style={{ background: CATS[a.cat]?.color }} />
       <article className={`ml-2 min-w-0 ${big ? 'sheet overflow-hidden' : 'pt-1.5'} ${live ? 'ring-2 ring-beni' : ''}`}>
-        {photo && <Picture id={a.photo} city={city} className="aspect-[16/9]">{photo.caption && <p className="absolute bottom-0 left-0 bg-black/65 px-3 py-1 text-sm text-white">{photo.caption}</p>}</Picture>}
+        {photo && <Picture id={a.photo} city={city} className="aspect-[16/9]">{photo.caption && <p className="absolute bottom-0 left-0 bg-black/65 px-3 py-1 text-sm text-white">{photo.caption}</p>}<Hidden spot={'photo:' + a.photo} side={a.order % 20 ? 'left' : 'right'} /></Picture>}
         <div className={big ? 'p-4' : ''}>
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">

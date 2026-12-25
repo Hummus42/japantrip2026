@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 const FILE = 'src/data/sample-trip.json'
-test.beforeEach(({ context }) => context.route('https://tiles.openfreemap.org/**', r => r.abort()))
+test.beforeEach(async ({ context }) => { await context.route('https://tiles.openfreemap.org/**', r => r.abort()); await context.route('https://raw.githubusercontent.com/**', r => r.abort()) })
 async function open(page: Page, at = '2030-02-02T09:30:00+09:00') {
   await page.clock.install({ time: new Date(at) }); await page.goto('/')
   await page.setInputFiles('#import', FILE); await expect(page.getByRole('heading', { name: 'Stamp book' })).toBeVisible()
@@ -52,7 +52,7 @@ test('export and import give back the same trip', async ({ page }) => {
 })
 test('every page fits the screen and has no errors', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); await open(page)
-  for (const w of [undefined, 360]) { if (w) await page.setViewportSize({ width: w, height: 740 }); for (const h of ['', 'days', 'day/2', 'bookings', 'hotels', 'shop', 'map', 'budget', 'lists', 'food', 'search', 'backup', 'print']) { await page.goto('/#/' + h); await expect(page.locator('main, h1').first()).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), h).toBeLessThanOrEqual(0) } }
+  for (const w of [undefined, 360]) { if (w) await page.setViewportSize({ width: w, height: 740 }); for (const h of ['', 'days', 'day/2', 'bookings', 'hotels', 'shop', 'map', 'budget', 'lists', 'food', 'search', 'backup', 'print', 'dex']) { await page.goto('/#/' + h); await expect(page.locator('main, h1').first()).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), h).toBeLessThanOrEqual(0) } }
   expect(errors).toEqual([])
 })
 test('reloads with no connection', async ({ page, context }) => {
@@ -64,4 +64,9 @@ test('tickets open from the day and the booking, and survive an edit', async ({ 
   await card.getByRole('button', { name: 'Edit' }).click(); await page.getByRole('textbox', { name: 'Notes' }).fill('Edited'); await page.getByRole('button', { name: 'Save' }).click(); await expect(card).toContainText('Edited')
   await page.goto('/#/day/2'); await page.locator('#stop-a2').getByRole('button', { name: 'Show 2 tickets' }).click(); await expect(page.getByRole('img', { name: 'QR code: Adult 2' })).toBeVisible()
   await page.getByRole('button', { name: 'Close' }).click(); await expect(page.getByRole('img', { name: 'QR code: Adult 2' })).toHaveCount(0)
+})
+test('a hidden Pokémon can be found once and is remembered', async ({ page }) => {
+  await open(page); await page.goto('/#/shop'); const spot = page.getByRole('button', { name: 'Something is hiding here' }); await spot.click()
+  await expect(page.getByText('You found Delibird!')).toBeVisible(); await expect(spot).toHaveCount(0); await page.reload(); await expect(page.getByRole('button', { name: 'Delibird, found' })).toBeVisible()
+  await page.getByRole('button', { name: 'More' }).click(); await page.getByRole('link', { name: 'Hidden Pokémon (1 of 40)' }).click(); await expect(page.getByText('Delibird', { exact: true })).toBeVisible(); await expect(page.getByText('???')).toHaveCount(39)
 })

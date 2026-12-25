@@ -11,6 +11,8 @@ import { Store, useStore } from './lib/store'
 import { supabase, supabaseRemote } from './lib/remote'
 import type { Backup, Coll, Day, Item, Settings } from './lib/types'
 import { Dialog, Picture } from './components/ui'
+import { Dex, foundCount, PageHidden } from './components/Hidden'
+import { MONS, spriteUrl } from './lib/hidden'
 import { Editor } from './components/Editor'
 import Home from './views/Home'
 import { DayList, DayPage, PrintView } from './views/Days'
@@ -35,19 +37,21 @@ function Shell({ store, signOut }: { store: Store; signOut?: () => void }) {
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), fast ? 1000 : 30000); return () => clearInterval(t) }, [fast])
   useEffect(() => { const f = () => { if (document.visibilityState === 'visible') { setNow(Date.now()); void store.refresh() } }; document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [store])
   useEffect(() => { document.title = settings?.title ?? 'Our Winter Escape' }, [settings?.title])
+  // Loading them once lets the offline worker keep a copy, so the hunt works on the plane too.
+  useEffect(() => { if (!navigator.serviceWorker?.controller) return; const t = setTimeout(() => MONS.forEach(m => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = spriteUrl(m) }), 5000); return () => clearTimeout(t) }, [])
   const say = useCallback((text: string, undo?: () => void) => { clearTimeout(timer.current); setToast({ text, undo }); timer.current = setTimeout(() => setToast(null), 7000) }, [])
   if (!settings || !days.length) return <Welcome store={store} loading={!!signOut && sync === 'device'} failed={sync === 'error' || sync === 'offline'} signOut={signOut} />
   const ctx: Ctx = { store, data, settings, days, now, route: r, sync, pending, storageFailed, signOut, say, edit: (coll, item, isNew = false) => setEd({ coll, item, isNew }), ask: (text, action, run) => setQ({ text, action, run }) }
   const page = r[0], active = page === 'day' ? 'days' : page
-  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage /> }[page] ?? <Home />
+  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage />, dex: <Dex /> }[page] ?? <Home />
   return (
     <AppCtx.Provider value={ctx}>
       <header className="noprint sticky top-0 z-30 border-b border-line bg-paper pt-[env(safe-area-inset-top)]"><div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8"><a href="#/" className="flex items-center gap-2.5 font-display text-lg font-semibold"><i aria-hidden className="size-4 rounded-full bg-beni" />{settings.heading}</a>
         <nav aria-label="Main" className="hidden gap-6 md:flex">{TABS.map(([h, l]) => <a key={h} href={'#/' + h} aria-current={active === h ? 'page' : undefined} className={`inline-flex min-h-11 items-center border-b-2 ${active === h ? 'border-beni' : 'border-transparent'}`}>{l}</a>)}</nav><button className="btn border-0 px-2" aria-expanded={menu} onClick={() => setMenu(true)}>More</button></div></header>
       {storageFailed && <p role="alert" className="bg-beni px-4 py-2 text-center text-white">This browser is not letting us save on the device. Export a backup before you close the page.</p>}
-      <div className="pb-28 md:pb-16">{view}</div>
+      <div className="pb-28 md:pb-16">{view}<PageHidden key={page} page={page || 'home'} /></div>
       <nav aria-label="Tabs" className="noprint fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden">{TABS.map(([h, l]) => <a key={h} href={'#/' + h} aria-current={active === h ? 'page' : undefined} className={`flex min-h-13 items-center justify-center border-t-3 text-[13px] ${active === h ? 'border-beni font-medium text-beni' : 'border-transparent'}`}>{l}</a>)}</nav>
-      <Dialog open={menu} onClose={() => setMenu(false)} title="More"><ul className="divide-y divide-line">{MORE.map(([h, l]) => <li key={h}><a href={'#/' + h} onClick={() => setMenu(false)} className="flex min-h-12 items-center text-lg">{l}</a></li>)}</ul><p className="mt-3 text-sm" role="status">{SYNC[sync]}{pending > 0 && ` (${pending} waiting)`}</p><button className="btn mt-3 w-full" onClick={() => setMenu(false)}>Close</button></Dialog>
+      <Dialog open={menu} onClose={() => setMenu(false)} title="More"><ul className="divide-y divide-line">{MORE.map(([h, l]) => <li key={h}><a href={'#/' + h} onClick={() => setMenu(false)} className="flex min-h-12 items-center text-lg">{l}</a></li>)}{foundCount(data.settings) > 0 && <li><a href="#/dex" onClick={() => setMenu(false)} className="flex min-h-12 items-center text-lg">Hidden Pokémon ({foundCount(data.settings)} of {MONS.length})</a></li>}</ul><p className="mt-3 text-sm" role="status">{SYNC[sync]}{pending > 0 && ` (${pending} waiting)`}</p><button className="btn mt-3 w-full" onClick={() => setMenu(false)}>Close</button></Dialog>
       {ed && <Editor {...ed} onClose={() => setEd(null)} />}
       <Dialog open={!!q} onClose={() => setQ(null)} title="Please confirm">{q && <><p className="mb-5">{q.text}</p><div className="flex gap-2"><button className="btn btn-main" onClick={() => { q.run(); setQ(null) }}>{q.action}</button><button className="btn" onClick={() => setQ(null)}>Cancel</button></div></>}</Dialog>
       <div role="status" className="noprint pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 md:bottom-6">{toast && <p className="rise pointer-events-auto flex items-center gap-5 rounded bg-ink px-5 py-1.5 text-paper">{toast.text}{toast.undo && <button className="link" onClick={() => { toast.undo!(); setToast(null) }}>Undo</button>}</p>}</div>

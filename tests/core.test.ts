@@ -5,6 +5,8 @@ import { countdown, currentDay, endOf, jstClock, phase, sortActs, startOf } from
 import { both, clock, safeUrl } from '../src/lib/format'
 import { englishLabels } from '../src/lib/english-map'
 import { away, metres, nearbyFood } from '../src/lib/nearby'
+import { MONS, peekY, standY } from '../src/lib/hidden'
+import photos from '../src/data/photos.json'
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } }
 const data = fromBackup(sample), S = data.settings.trip as any, days = Object.values(data.days).sort((a, b) => a.n - b.n) as any, A = data.activities as any
 /** An in-memory shared database that can be switched off. */
@@ -90,5 +92,12 @@ describe('nearby food', () => {
   it('keeps room for sushi and honours places picked by hand', () => {
     const halal = [1, 2, 3, 4, 5, 6].map(n => food('h' + n, 35 + n / 1e4, { halal: 'list' }))
     expect(run(meal('12:00'), [stop('x', '09:00', { place: 'a' })], [...halal, food('fish', 35.01, { halal: 'fish' }), food('far', null, { halal: 'fish', meals: ['meal'] })])).toEqual(['h1:A', 'h2:A', 'h3:A', 'h4:A', 'fish:A', 'far:'])
+  })
+})
+describe('hidden Pokémon', () => {
+  it('puts each one in its own spot, on photos that exist', () => {
+    expect(new Set(MONS.map(m => m.spot)).size).toBe(MONS.length); expect(new Set(MONS.map(m => m.key)).size).toBe(MONS.length)
+    for (const m of MONS) if (m.spot.startsWith('photo:')) expect(Object.keys(photos), m.name).toContain(m.spot.slice(6))
+    for (const m of MONS) { expect(peekY(m), m.name).toBeLessThan(56); expect(standY(m), m.name).toBeLessThan(peekY(m)) }
   })
 })
