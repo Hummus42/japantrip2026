@@ -82,5 +82,13 @@ describe('nearby food', () => {
   it('never suggests the city we just left', () => expect(run(meal('12:00'), [stop('x', '08:00', { place: 'a' }), stop('t', '09:00', { transport: 'train' }), stop('y', '14:00', { place: 'b' })], [food('old', 34.995), food('new', 35.011)])).toEqual(['new:B']))
   it('ignores where a train leaves from', () => expect(run(meal('12:00'), [stop('t', '09:00', { place: 'a', transport: 'train' })], [food('f1', 35.001)])).toEqual([]))
   it('counts the hotel at dinner, but not before more travel', () => { expect(run(meal('19:00'), [], [food('f', 35.05)])).toEqual(['f:Hotel']); expect(run(meal('12:00'), [], [food('f', 35.05)])).toEqual([]); expect(run(meal('18:15'), [stop('t', '19:00', { transport: 'train' })], [food('f', 35.05)])).toEqual([]) })
-  it('leaves booked meals and breakfast alone, and lists non-halal last', () => { const s = [stop('x', '07:00', { place: 'a' })]; expect(run(meal('19:00', { resId: 'r' }), s, [food('f', 35)])).toEqual([]); expect(run(meal('08:00', { title: 'Breakfast' }), s, [food('f', 35)])).toEqual([]); expect(run(meal('12:00'), s, [food('no', 35, { halal: 'no' }), food('sushi', 35.001, { halal: 'fish' }), food('yes', 35.005, { halal: 'list' })])).toEqual(['yes:A', 'sushi:A', 'no:A']) })
+  it('leaves booked meals and breakfast alone, and lists non-halal last', () => { const s = [stop('x', '07:00', { place: 'a' })];  expect(run(meal('08:00', { title: 'Breakfast' }), s, [food('f', 35)])).toEqual([]); expect(run(meal('12:00'), s, [food('no', 35, { halal: 'no' }), food('sushi', 35.001, { halal: 'fish' }), food('yes', 35.005, { halal: 'list' })])).toEqual(['yes:A', 'sushi:A', 'no:A']) })
+  it('offers omakase for an unbooked reservation, and nothing once booked', () => {
+    const m = meal('19:00', { resId: 'r' }), all = [m, stop('x', '15:00', { place: 'a' })], foods = [food('ramen', 35, { halal: 'list' }), food('omakase', 35.001, { halal: 'fish', omakase: true })], ids = (status: string) => nearbyFood(m, all, P, foods, day, { status } as any).map(p => p.food.id)
+    expect(ids('Not booked')).toEqual(['omakase']); for (const s of ['Booked', 'Paid', 'Awaiting confirmation']) expect(ids(s)).toEqual([])
+  })
+  it('keeps room for sushi and honours places picked by hand', () => {
+    const halal = [1, 2, 3, 4, 5, 6].map(n => food('h' + n, 35 + n / 1e4, { halal: 'list' }))
+    expect(run(meal('12:00'), [stop('x', '09:00', { place: 'a' })], [...halal, food('fish', 35.01, { halal: 'fish' }), food('far', null, { halal: 'fish', meals: ['meal'] })])).toEqual(['h1:A', 'h2:A', 'h3:A', 'h4:A', 'fish:A', 'far:'])
+  })
 })
