@@ -19,11 +19,12 @@ create table public.items (
 
 create function public.is_member(t text) returns boolean language sql stable security definer set search_path = ''
 as $$ select exists (select 1 from public.trip_members m where m.trip_id = t and m.user_id = (select auth.uid())) $$;
-revoke execute on function public.is_member(text) from public;
+revoke execute on function public.is_member(text) from public, anon;
 grant execute on function public.is_member(text) to authenticated;
 
 create function public.stamp_item() returns trigger language plpgsql set search_path = ''
 as $$ begin new.updated_at := now(); new.updated_by := (select auth.uid()); return new; end $$;
+revoke execute on function public.stamp_item() from public, anon, authenticated;
 create trigger stamp_item before insert or update on public.items for each row execute function public.stamp_item();
 
 alter table public.trips enable row level security;
