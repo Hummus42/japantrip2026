@@ -18,7 +18,7 @@ export default function MapPage() {
     return [...list<Place>(data.places).map(p => {
       const mine = acts.filter(a => a.place === p.id && !a.address), hotel = p.kind === 'hotel', main = mine.find(a => !['travel', 'rest'].includes(a.cat)) ?? mine[0]
       return { id: p.id, name: p.name, address: p.address, city: p.city, hotel, color: hotel ? '#2a2723' : CATS[main?.cat ?? 'sight'].color, dates: hotel ? days.filter(d => d.hotel === p.id).map(d => d.date) : [...new Set(mine.map(a => a.date))], cats: hotel ? ['rest'] : [...new Set(mine.map(a => a.cat))], lat: p.lat ?? null, lng: p.lng ?? null }
-    }), ...list<Food>(data.food).map(f => ({ id: f.id, name: f.name, address: f.address, city: f.city, hotel: false, color: CATS.food.color, dates: [], cats: ['food'], lat: f.lat ?? null, lng: f.lng ?? null }))]
+    }), ...list<Food>(data.food).map(f => ({ id: f.id, name: f.name, address: f.address, city: f.city, hotel: false, color: CATS.food.color, dates: [], cats: ['food'], lat: f.approx ? null : f.lat ?? null, lng: f.approx ? null : f.lng ?? null }))]
   }, [data, days])
   const shown = pins.filter(p => (!date || p.dates.includes(date)) && (!city || p.city === city) && (!cat || p.cats.includes(cat)) && (p.city !== 'transit' || date || city))
   const placed = shown.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && p.lat != null && p.lng != null)

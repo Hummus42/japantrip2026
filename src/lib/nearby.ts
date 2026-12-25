@@ -12,6 +12,9 @@ export function metres(a: { lat: number; lng: number }, b: { lat: number; lng: n
 }
 export const away = (m: number) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(1)} km`)
 
+/** Halal places first, then sushi and seafood, then anything marked not halal. */
+const rank = (f: Food) => (f.halal === 'no' ? 2 : f.halal === 'fish' ? 1 : 0)
+
 /** Lunches and dinners only. A meal with its own reservation already has a restaurant. */
 export const isOpenMeal = (a: Activity) => a.cat === 'food' && !a.resId && !a.skipped && (/lunch|dinner/i.test(a.title) || a.start >= '11:30')
 
@@ -34,6 +37,6 @@ export function nearbyFood(meal: Activity, day: Activity[], places: Record<strin
     if (!placed(food)) return []
     const near = spots.filter(placed).map(p => ({ metres: metres(food as any, p as any), from: (p as any).name as string })).sort((x, y) => x.metres - y.metres)[0]
     return near && near.metres <= MAX ? [{ food, ...near }] : []
-  }).sort((x, y) => Number(x.food.halal === 'no') - Number(y.food.halal === 'no') || x.metres - y.metres).slice(0, COUNT)
+  }).sort((x, y) => rank(x.food) - rank(y.food) || x.metres - y.metres).slice(0, COUNT)
 }
-export const HALAL: Record<string, string> = { certified: 'Listed as certified halal', list: 'Saved as halal', check: 'Halal status to confirm', no: 'Not halal' }
+export const HALAL: Record<string, string> = { certified: 'Listed as certified halal', listed: 'Listed as halal', list: 'Saved as halal', check: 'Halal status to confirm', fish: 'Sushi or seafood, not certified halal', no: 'Not halal' }
