@@ -71,5 +71,5 @@ export function BackupPage() {
 }
 function Credits() {
   const ps = Object.values(PHOTOS)
-  return <section className="mt-12"><h2 className="mb-2 text-2xl">Photo credits</h2><p className="mb-3">Photos were resized, and are cropped on screen. Map outline: Natural Earth. Map tiles: OpenStreetMap contributors.</p>{ps.length > 0 && <ul className="columns-1 gap-8 text-sm sm:columns-2">{ps.map(p => <li key={p.source} className="mb-2 break-inside-avoid"><a className="underline" href={p.source} target="_blank" rel="noopener noreferrer">{p.alt}</a>, {p.author}, <a className="underline" href={p.licenseUrl} target="_blank" rel="noopener noreferrer">{p.license}</a></li>)}</ul>}</section>
+  return <section className="mt-12"><h2 className="mb-2 text-2xl">Photo credits</h2><p className="mb-3">Photos were resized, and are cropped on screen. Map outline: Natural Earth. Live map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>{ps.length > 0 && <ul className="columns-1 gap-8 text-sm sm:columns-2">{ps.map(p => <li key={p.source} className="mb-2 break-inside-avoid"><a className="underline" href={p.source} target="_blank" rel="noopener noreferrer">{p.alt}</a>, {p.author}, <a className="underline" href={p.licenseUrl} target="_blank" rel="noopener noreferrer">{p.license}</a></li>)}</ul>}</section>
 }

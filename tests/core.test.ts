@@ -3,6 +3,7 @@ import sample from '../src/data/sample-trip.json'
 import { fromBackup, Store, toBackup, type Op, type Remote } from '../src/lib/store'
 import { countdown, currentDay, endOf, jstClock, phase, sortActs, startOf } from '../src/lib/time'
 import { both, clock, safeUrl } from '../src/lib/format'
+import { englishLabels } from '../src/lib/english-map'
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } }
 const data = fromBackup(sample), S = data.settings.trip as any, days = Object.values(data.days).sort((a, b) => a.n - b.n) as any, A = data.activities as any
 /** An in-memory shared database that can be switched off. */
@@ -63,4 +64,10 @@ describe('store', () => {
     expect(again.pending).toHaveLength(0); expect(f.rows.get('activitiesa2')!.data!.notes).toBe('offline edit'); expect(f.rows.get('shoppings1')!.data).toBeNull(); again.close()
   })
   it('reports when the browser refuses to save', async () => { const s = new Store('k', null, { getItem: () => null, setItem: () => { throw Error('full') }, removeItem() {} }); await s.open(sample as any); expect(s.storageFailed).toBe(true) })
+})
+describe('map', () => {
+  it('asks for English names and leaves road numbers alone', () => {
+    const out = englishLabels({ version: 8, sources: {}, layers: [{ id: 'city', type: 'symbol', source: 'a', layout: { 'text-field': ['get', 'name:nonlatin'] } }, { id: 'road', type: 'symbol', source: 'a', layout: { 'text-field': ['get', 'ref'] } }, { id: 'land', type: 'fill', source: 'a' }] } as any)
+    expect(JSON.stringify(out.layers[0])).toContain('name:en'); expect(JSON.stringify(out.layers[0])).not.toContain('nonlatin'); expect(JSON.stringify(out.layers[1])).toContain('ref'); expect(out.layers[2]).toEqual({ id: 'land', type: 'fill', source: 'a' })
+  })
 })

@@ -51,3 +51,4 @@
   .print-day { break-inside: avoid-page; }
   main { padding: 0 !important; }
 }
+.leaflet-container .leaflet-control-attribution { font-size: 12px; line-height: 1.4; }

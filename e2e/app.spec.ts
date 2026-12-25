@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 const FILE = 'src/data/sample-trip.json'
-test.beforeEach(({ context }) => context.route('https://tile.openstreetmap.org/**', r => r.abort()))
+test.beforeEach(({ context }) => context.route('https://tiles.openfreemap.org/**', r => r.abort()))
 async function open(page: Page, at = '2030-02-02T09:30:00+09:00') {
   await page.clock.install({ time: new Date(at) }); await page.goto('/')
   await page.setInputFiles('#import', FILE); await expect(page.getByRole('heading', { name: 'Stamp book' })).toBeVisible()

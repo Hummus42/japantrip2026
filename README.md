@@ -14,7 +14,7 @@ A private travel journal and planner for two: daily itinerary, bookings, shoppin
 
 GitHub Pages cannot restrict visitors on a personal account, so a visitor can load the sign-in page. They cannot load the trip: the database checks every request with row-level security (`supabase/schema.sql`), not the browser. The photo files are public too, so a determined visitor could guess which sights are on the list, but not dates, hotels or bookings.
 
-The stack is React, TypeScript, Tailwind CSS and Vite, with Leaflet for the map.
+The stack is React, TypeScript, Tailwind CSS and Vite, with Leaflet and MapLibre for the map. The map comes from OpenFreeMap, which needs no key, with labels set to English in `src/lib/english-map.ts`.
 
 ## Run it
 
@@ -79,4 +79,4 @@ npm run privacy-check
 
 ## Credits
 
-Photos are from Wikimedia Commons under their own licenses. Authors, licenses and links are in `src/data/photos.json` and in the app under **Backup and settings**. Map data © OpenStreetMap contributors. The Japan outline is from Natural Earth (public domain).
+Photos are from Wikimedia Commons under their own licenses. Authors, licenses and links are in `src/data/photos.json` and in the app under **Backup and settings**. Map: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. The Japan outline is from Natural Earth (public domain).

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { addEnglishMap } from '../lib/english-map'
 import outline from '../data/japan-outline.json'
 import { list, useApp } from '../ctx'
 import { Ext, Select, Title } from '../components/ui'
@@ -26,9 +27,10 @@ export default function MapPage() {
     m.createPane('land').style.zIndex = '150' // under the tiles, so it only shows without a connection
     m.attributionControl.setPrefix('Leaflet')
     L.geoJSON(outline as any, { pane: 'land', style: { color: '#8d8066', weight: 1, fillColor: '#f3ead8', fillOpacity: 1 }, interactive: false }).addTo(m)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' } as L.TileLayerOptions).addTo(m)
+    let alive = true
+    addEnglishMap(L, m, () => alive).catch(() => { /* no connection or no WebGL: the outline and pins still work */ })
     map.current = m; layer.current = L.layerGroup().addTo(m)
-    return () => { m.remove(); map.current = null }
+    return () => { alive = false; m.remove(); map.current = null }
   }, [])
   const sig = placed.map(p => p.id + p.lat + p.lng).join()
   useEffect(() => {
