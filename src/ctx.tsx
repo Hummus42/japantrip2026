@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { Data, Store, Sync } from './lib/store'
+import type { Snaps } from './lib/snaps'
 import type { Activity, Coll, Day, Item, Place, Reservation, Settings } from './lib/types'
 export interface Ctx {
   store: Store; data: Data; settings: Settings; days: Day[]; now: number; route: string[]; sync: Sync; pending: number; storageFailed: boolean
@@ -7,6 +8,7 @@ export interface Ctx {
   say: (text: string, undo?: () => void) => void
   ask: (text: string, action: string, run: () => void) => void
   signOut?: () => void
+  snaps: Snaps
 }
 export const AppCtx = createContext<Ctx>(null!)
 export const useApp = () => useContext(AppCtx)

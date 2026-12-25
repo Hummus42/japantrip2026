@@ -6,6 +6,7 @@ import { endOf, startOf } from '../lib/time'
 import { PHOTOS } from '../lib/photos'
 import { Hidden } from './Hidden'
 import { Nearby } from './Nearby'
+import { AddPhotos, StopPhotos } from './Snaps'
 import { Tickets } from './Tickets'
 import { Badge, Cat, Ext, Picture } from './ui'
 
@@ -39,8 +40,10 @@ export function Stop({ a, city }: { a: Activity; city: CityKey }) {
           {res && <div className="mt-1"><Tickets r={res} /></div>}
           {a.notes && <p className="mt-2 whitespace-pre-line border-t border-line pt-2">{a.notes}</p>}
           <Nearby a={a} />
+          <StopPhotos a={a} />
+          <div className="float-right mt-1"><AddPhotos date={a.date} act={a.id} /></div>
           <details className="mt-1"><summary className="link list-none text-sm">Details and directions</summary>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 pb-1">
+            <dl className="clear-both grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 pb-1">
               {q && <><dt className="text-ink/70">Address</dt><dd>{a.address || place?.address}</dd></>}
               {a.transport && <><dt className="text-ink/70">Transport</dt><dd>{MODE[a.transport] ?? a.transport}</dd></>}
               <dt className="text-ink/70">Cost</dt><dd>{cost ? <>{cost}{a.costNote && `. ${a.costNote}`}</> : 'Not added yet'}</dd>

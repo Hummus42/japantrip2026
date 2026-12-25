@@ -28,7 +28,7 @@ With no `.env` file the app runs in **device-only mode**: it asks for a trip fil
 ## Set up private access (about 15 minutes, free)
 
 1. Create a project at [supabase.com](https://supabase.com). The free plan is enough. Free projects pause after about a week with no use; you can resume one from the dashboard.
-2. In **SQL Editor**, run all of `supabase/schema.sql`.
+2. In **SQL Editor**, run all of `supabase/schema.sql`, then `supabase/photos.sql`.
 3. In **Authentication**, turn off new user sign-ups.
 4. In **Authentication > Users**, add one user per traveler with a long, unique password, and mark the email as confirmed.
 5. In **SQL Editor**, paste `supabase/add-travelers.sql`, change the two addresses there, and run it. Do not commit the changed file.
@@ -57,6 +57,10 @@ To edit in bulk, change the JSON file and import it again. Importing replaces th
 - Lunches and dinners suggest saved restaurants within about 1.6 km (`src/lib/nearby.ts`). A restaurant needs `lat` and `lng` for this.
 - An unknown price is `null`, never a guess.
 - `ET` is fixed at UTC-5, which is right for winter dates only.
+
+## Trip photos
+
+Run `supabase/photos.sql` once. It creates a private storage bucket that only listed travelers can open. Photos are shrunk on the phone to at most 2048 px, which also removes their location data, and uploaded with a small preview. Anything added without a connection waits on the phone and uploads later. The JSON backup holds captions but not the pictures. Supabase's free plan includes 1 GB of storage, roughly 1,500 photos.
 
 ## Sync, and its limits
 

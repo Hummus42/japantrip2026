@@ -52,7 +52,7 @@ test('export and import give back the same trip', async ({ page }) => {
 })
 test('every page fits the screen and has no errors', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); await open(page)
-  for (const w of [undefined, 360]) { if (w) await page.setViewportSize({ width: w, height: 740 }); for (const h of ['', 'days', 'day/2', 'bookings', 'hotels', 'shop', 'map', 'budget', 'lists', 'food', 'search', 'backup', 'print', 'dex']) { await page.goto('/#/' + h); await expect(page.locator('main, h1').first()).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), h).toBeLessThanOrEqual(0) } }
+  for (const w of [undefined, 360]) { if (w) await page.setViewportSize({ width: w, height: 740 }); for (const h of ['', 'days', 'day/2', 'bookings', 'hotels', 'shop', 'map', 'budget', 'lists', 'food', 'search', 'backup', 'print', 'dex', 'photos']) { await page.goto('/#/' + h); await expect(page.locator('main, h1').first()).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), h).toBeLessThanOrEqual(0) } }
   expect(errors).toEqual([])
 })
 test('reloads with no connection', async ({ page, context }) => {
@@ -69,4 +69,18 @@ test('a hidden Pokémon can be found once and is remembered', async ({ page }) =
   await open(page); await page.goto('/#/shop'); const spot = page.getByRole('button', { name: 'Something is hiding here' }); await spot.click()
   await expect(page.getByText('You found Delibird!')).toBeVisible(); await expect(spot).toHaveCount(0); await page.reload(); await expect(page.getByRole('button', { name: 'Delibird, found' })).toBeVisible()
   await page.getByRole('button', { name: 'More' }).click(); await page.getByRole('link', { name: 'Hidden Pokémon (1 of 40)' }).click(); await expect(page.getByText('Delibird', { exact: true })).toBeVisible(); await expect(page.getByText('???')).toHaveCount(39)
+})
+const JPG = ['src/assets/photos/gion.jpg', 'src/assets/photos/bamboo.jpg']
+test('photos can be added to a stop and a day, viewed, captioned, moved and deleted', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); await open(page); await page.goto('/#/day/2')
+  await page.locator('#stop-a2 input[type=file]').setInputFiles(JPG); await expect(page.locator('#stop-a2').getByRole('button', { name: /^Open photo/ })).toHaveCount(2)
+  await page.locator('input[data-act=day]').setInputFiles(JPG[0]); await expect(page.getByRole('heading', { name: 'Our photos 3' })).toBeVisible()
+  await page.locator('input[data-act=day]').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not a photo') }); await expect(page.getByText('1 could not be read')).toBeVisible()
+  await page.reload(); await expect(page.locator('#stop-a2 img[src^=blob]').first()).toBeVisible()
+  await page.locator('#stop-a2').getByRole('button', { name: /^Open photo/ }).first().click(); const v = page.getByRole('dialog', { name: 'Photo' }); await expect(v.getByText('1 of 2')).toBeVisible(); await v.getByRole('button', { name: 'Next' }).click(); await expect(v.getByText('2 of 2')).toBeVisible()
+  await v.getByRole('button', { name: 'Caption or move' }).click(); await v.getByLabel('Caption').fill('Gate at dusk'); await v.getByRole('button', { name: 'Done' }).click(); await expect(v.getByText('Gate at dusk')).toBeVisible()
+  const dl = page.waitForEvent('download'); await v.getByRole('button', { name: 'Save to phone' }).click(); expect((await dl).suggestedFilename()).toMatch(/^japan-2030-02-02/)
+  await v.getByRole('button', { name: 'Delete' }).click(); await v.getByRole('button', { name: 'Keep it' }).click(); await v.getByRole('button', { name: 'Caption or move' }).click(); await v.locator('#snap-day').selectOption('2030-02-03')
+  await expect(page.locator('#stop-a2 li, #stop-a2').getByRole('button', { name: /^Open photo/ })).toHaveCount(1); await v.getByRole('button', { name: 'Close' }).click(); await page.goto('/#/photos'); await expect(page.getByRole('button', { name: 'Open photo: Gate at dusk' })).toBeVisible()
+  await page.getByRole('button', { name: 'Open photo: Gate at dusk' }).click(); await v.getByRole('button', { name: 'Delete' }).click(); await v.getByRole('button', { name: 'Delete photo' }).click(); await expect(v).toHaveCount(0); await expect(page.getByText('2 photos')).toBeVisible(); expect(errors).toEqual([])
 })

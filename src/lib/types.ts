@@ -1,4 +1,4 @@
-export const COLLECTIONS = ['settings', 'days', 'activities', 'reservations', 'shopping', 'expenses', 'places', 'checks', 'food', 'notes'] as const
+export const COLLECTIONS = ['settings', 'days', 'activities', 'reservations', 'shopping', 'expenses', 'places', 'checks', 'food', 'notes', 'photos'] as const
 export type Coll = (typeof COLLECTIONS)[number]
 export type Item = { id: string; [k: string]: any }
 
@@ -18,6 +18,8 @@ export interface Reservation extends Item {
 export interface Shop extends Item { item: string; store: string; location: string; city: CityKey; date: string; expected: number | null; actual: number | null; bought: boolean; url: string; photo: string; notes: string }
 export interface Expense extends Item { label: string; cat: string; planned: number | null; actual: number | null; cur: 'JPY' | 'USD'; date: string; notes: string }
 export interface Place extends Item { name: string; address: string; city: CityKey; kind?: string; lat?: number | null; lng?: number | null; coordSource?: string; phone?: string }
+/** `act` is empty when a photo belongs to the whole day. */
+export interface Snap extends Item { date: string; act: string; taken: string; caption: string; w: number; h: number }
 export interface Check extends Item { list: string; text: string; done: boolean; due?: string }
 export interface Food extends Item { name: string; city: CityKey; cuisine: string; address: string; lat?: number | null; lng?: number | null; url: string; notes: string; visited: boolean; hours?: string; halal?: 'certified' | 'listed' | 'list' | 'check' | 'fish' | 'no' | ''; approx?: boolean; rating?: string; omakase?: boolean; meals?: string[] }
 

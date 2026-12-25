@@ -8,6 +8,8 @@ import './styles.css'
 import seed from '#seed'
 import { AppCtx, list, type Ctx } from './ctx'
 import { Store, useStore } from './lib/store'
+import { Snaps, supabaseFiles } from './lib/snaps'
+import { AlbumPage } from './components/Snaps'
 import { supabase, supabaseRemote } from './lib/remote'
 import type { Backup, Coll, Day, Item, Settings } from './lib/types'
 import { Dialog, Picture } from './components/ui'
@@ -23,10 +25,10 @@ import { BackupPage, Budget, FoodNotes, Lists, readBackup, Search } from './view
 
 const CACHE = 'winter-escape:v1:', TRIP = 'winter-escape:trip', LAST = 'winter-escape:last-user'
 const route = () => location.hash.replace(/^#\/?/, '').split('/')
-const TABS = [['', 'Today'], ['days', 'Days'], ['map', 'Map'], ['bookings', 'Bookings'], ['shop', 'Shopping']], MORE = [['hotels', 'Hotels'], ['budget', 'Budget'], ['lists', 'Checklists'], ['food', 'Food and notes'], ['search', 'Search'], ['print', 'Print view'], ['backup', 'Backup and settings']]
+const TABS = [['', 'Today'], ['days', 'Days'], ['map', 'Map'], ['bookings', 'Bookings'], ['shop', 'Shopping']], MORE = [['photos', 'Our photos'], ['hotels', 'Hotels'], ['budget', 'Budget'], ['lists', 'Checklists'], ['food', 'Food and notes'], ['search', 'Search'], ['print', 'Print view'], ['backup', 'Backup and settings']]
 const SYNC = { device: 'This device only', synced: 'Synced', saving: 'Saving', offline: 'Offline, will sync later', error: 'Could not sync, retrying' }
 
-function Shell({ store, signOut }: { store: Store; signOut?: () => void }) {
+function Shell({ store, snaps, signOut }: { store: Store; snaps: Snaps; signOut?: () => void }) {
   const { data, sync, pending, storageFailed } = useStore(store), [r, setR] = useState(route), [now, setNow] = useState(Date.now), [menu, setMenu] = useState(false)
   const [ed, setEd] = useState<{ coll: Coll; item: Item; isNew: boolean } | null>(null), [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null), [q, setQ] = useState<{ text: string; action: string; run: () => void } | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -35,15 +37,15 @@ function Shell({ store, signOut }: { store: Store; signOut?: () => void }) {
   // Tick each second only while the countdown shows; otherwise twice a minute is plenty.
   const before = settings ? now < Date.parse(settings.departure) : false, fast = before && !r[0]
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), fast ? 1000 : 30000); return () => clearInterval(t) }, [fast])
-  useEffect(() => { const f = () => { if (document.visibilityState === 'visible') { setNow(Date.now()); void store.refresh() } }; document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [store])
+  useEffect(() => { const f = () => { if (document.visibilityState === 'visible') { setNow(Date.now()); void store.refresh(); void snaps.flush() } }; document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [store, snaps])
   useEffect(() => { document.title = settings?.title ?? 'Our Winter Escape' }, [settings?.title])
   // Loading them once lets the offline worker keep a copy, so the hunt works on the plane too.
   useEffect(() => { if (!navigator.serviceWorker?.controller) return; const t = setTimeout(() => MONS.forEach(m => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = spriteUrl(m) }), 5000); return () => clearTimeout(t) }, [])
   const say = useCallback((text: string, undo?: () => void) => { clearTimeout(timer.current); setToast({ text, undo }); timer.current = setTimeout(() => setToast(null), 7000) }, [])
   if (!settings || !days.length) return <Welcome store={store} loading={!!signOut && sync === 'device'} failed={sync === 'error' || sync === 'offline'} signOut={signOut} />
-  const ctx: Ctx = { store, data, settings, days, now, route: r, sync, pending, storageFailed, signOut, say, edit: (coll, item, isNew = false) => setEd({ coll, item, isNew }), ask: (text, action, run) => setQ({ text, action, run }) }
+  const ctx: Ctx = { store, data, settings, days, now, route: r, sync, pending, storageFailed, signOut, snaps, say, edit: (coll, item, isNew = false) => setEd({ coll, item, isNew }), ask: (text, action, run) => setQ({ text, action, run }) }
   const page = r[0], active = page === 'day' ? 'days' : page
-  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage />, dex: <Dex /> }[page] ?? <Home />
+  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage />, dex: <Dex />, photos: <AlbumPage /> }[page] ?? <Home />
   return (
     <AppCtx.Provider value={ctx}>
       <header className="noprint sticky top-0 z-30 border-b border-line bg-paper pt-[env(safe-area-inset-top)]"><div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8"><a href="#/" className="flex items-center gap-2.5 font-display text-lg font-semibold"><i aria-hidden className="size-4 rounded-full bg-beni" />{settings.heading}</a>
@@ -78,7 +80,7 @@ function Login() {
   return <Cover><form onSubmit={go} className="max-w-sm space-y-4"><p>This is a private site. Sign in to continue.</p><label className="block text-sm">Email<input id="email" name="email" type="email" autoComplete="username" required className="field mt-1" /></label><label className="block text-sm">Password<input id="password" name="password" type="password" autoComplete="current-password" required className="field mt-1" /></label>{err && <p role="alert" className="font-medium text-beni">{err}</p>}<button className="btn btn-main w-full" disabled={busy}>{busy ? 'Signing in' : 'Sign in'}</button></form></Cover>
 }
 function Shared() {
-  const [session, setSession] = useState<Session | null | undefined>(undefined), [store, setStore] = useState<Store | null>(null), [denied, setDenied] = useState(''), [tries, retry] = useState(0)
+  const [session, setSession] = useState<Session | null | undefined>(undefined), [store, setStore] = useState<Store | null>(null), [snaps, setSnaps] = useState<Snaps | null>(null), [denied, setDenied] = useState(''), [tries, retry] = useState(0)
   // The saved copy opens at once while the sign-in is checked. With no signal that check fails slowly, but the token stays stored. A token the server has rejected is removed from storage, which leads to the sign-in page.
   const offlineUser = !session && Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)) ? localStorage.getItem(LAST) : null
   const user = session?.user.id ?? offlineUser ?? undefined
@@ -86,19 +88,20 @@ function Shared() {
   useEffect(() => {
     if (!user) return
     localStorage.setItem(LAST, user)
-    let live = true, s: Store | null = null
-    const open = (trip: string) => { if (!live || s) return; s = new Store(CACHE + user, supabaseRemote(supabase!, trip)); setStore(s); void s.open() }
+    let live = true, s: Store | null = null, ph: Snaps | null = null
+    const open = (trip: string) => { if (!live || s) return; s = new Store(CACHE + user, supabaseRemote(supabase!, trip)); const st = s; ph = new Snaps(supabaseFiles(supabase!, trip), x => st.put('photos', x)); setSnaps(ph); setStore(s); void s.open(); void ph.open() }
     // A known traveler opens from the saved copy straight away; membership is still enforced by the database.
     const known = localStorage.getItem(TRIP + ':' + user); if (known) open(known)
-    void supabase!.from('trip_members').select('trip_id').limit(1).then(({ data, error }) => { if (!live) return; const id = data?.[0]?.trip_id; if (id) { localStorage.setItem(TRIP + ':' + user, id); open(id) } else if (!error) { s?.wipe(); s = null; setStore(null); localStorage.removeItem(TRIP + ':' + user); setDenied('This account is not on the traveler list.') } else if (!known) setDenied('Could not reach the trip. Check your connection.') })
-    return () => { live = false; s?.close(); setStore(null); setDenied('') }
+    void supabase!.from('trip_members').select('trip_id').limit(1).then(({ data, error }) => { if (!live) return; const id = data?.[0]?.trip_id; if (id) { localStorage.setItem(TRIP + ':' + user, id); open(id) } else if (!error) { s?.wipe(); void ph?.wipe(); s = null; setStore(null); localStorage.removeItem(TRIP + ':' + user); setDenied('This account is not on the traveler list.') } else if (!known) setDenied('Could not reach the trip. Check your connection.') })
+    return () => { live = false; s?.close(); ph?.close(); setStore(null); setDenied('') }
   }, [user, tries])
-  const signOut = async () => { store?.wipe(); if (user) localStorage.removeItem(TRIP + ':' + user); localStorage.removeItem(LAST); await supabase!.auth.signOut({ scope: 'local' }); location.hash = '' }
+  const signOut = async () => { store?.wipe(); await snaps?.wipe(); if (user) localStorage.removeItem(TRIP + ':' + user); localStorage.removeItem(LAST); await supabase!.auth.signOut({ scope: 'local' }); location.hash = '' }
   if (!user) return session === undefined ? <Cover><p role="status">Opening the trip…</p></Cover> : <Login />
-  if (!store) return <Cover>{denied ? <><p role="alert" className="mb-4">{denied}</p><div className="flex gap-3"><button className="btn btn-main" onClick={() => { setDenied(''); retry(tries + 1) }}>Try again</button><button className="btn" onClick={signOut}>Sign out</button></div></> : <p role="status">Opening the trip…</p>}</Cover>
-  return <Shell store={store} signOut={signOut} />
+  if (!store || !snaps) return <Cover>{denied ? <><p role="alert" className="mb-4">{denied}</p><div className="flex gap-3"><button className="btn btn-main" onClick={() => { setDenied(''); retry(tries + 1) }}>Try again</button><button className="btn" onClick={signOut}>Sign out</button></div></> : <p role="status">Opening the trip…</p>}</Cover>
+  return <Shell store={store} snaps={snaps} signOut={signOut} />
 }
 const device = supabase ? null : new Store(CACHE + 'device')
-if (device) void device.open(seed as Backup | null)
-createRoot(document.getElementById('root')!).render(device ? <Shell store={device} /> : <Shared />)
+const deviceSnaps = device && new Snaps(null, x => device.put('photos', x))
+if (device) { void device.open(seed as Backup | null); void deviceSnaps!.open() }
+createRoot(document.getElementById('root')!).render(device ? <Shell store={device} snaps={deviceSnaps!} /> : <Shared />)
 if ('serviceWorker' in navigator && import.meta.env.PROD && location.protocol === 'https:' && import.meta.env.MODE !== 'standalone') void navigator.serviceWorker.register('./sw.js')

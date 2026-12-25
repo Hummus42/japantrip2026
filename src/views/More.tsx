@@ -3,6 +3,7 @@ import { list, useApp } from '../ctx'
 import { Cat, Empty, Ext, Select, Title } from '../components/ui'
 import { blank, EXPENSE_CATS, LISTS } from '../components/Editor'
 import { HalalTag } from '../components/Nearby'
+import { useSnaps } from '../lib/snaps'
 import { CheckList } from './Bookings'
 import { CATS, CITIES } from '../lib/theme'
 import type { Activity, Check, Expense, Food, Item, Reservation, Shop } from '../lib/types'
@@ -62,14 +63,14 @@ export function Search() {
 }
 export async function readBackup(file: File) { let raw; try { raw = JSON.parse(await file.text()) } catch { throw new Error('This file is not valid JSON.') } return fromBackup(raw) }
 export function BackupPage() {
-  const { store, data, say, ask, sync, signOut, pending } = useApp(), [err, setErr] = useState('')
+  const { store, data, say, ask, sync, signOut, pending, snaps } = useApp(), { waiting } = useSnaps(snaps), [err, setErr] = useState('')
   const json = () => JSON.stringify(toBackup(data), null, 1)
   function save() { const u = URL.createObjectURL(new Blob([json()], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = `winter-escape-${new Date().toLocaleDateString('en-CA')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4) }
   return <Main><Title sub={sync === 'device' ? 'Changes are saved on this device only. To move them to another phone, export here and import there.' : 'Changes sync to every signed-in traveler. A backup is still a good habit.'}>Backup and settings</Title>
-    <div className="grid gap-6 md:grid-cols-2"><section className="sheet p-5"><h2 className="mb-2 text-2xl">Export</h2><p className="mb-4">Saves everything as one JSON file. It contains booking references, so keep it private.</p><div className="flex flex-wrap gap-2"><button className="btn btn-main" onClick={save}>Download backup</button><button className="btn" onClick={() => navigator.clipboard.writeText(json()).then(() => say('Copied'), () => setErr('Copying was blocked. Use the download instead.'))}>Copy as text</button></div></section>
+    <div className="grid gap-6 md:grid-cols-2"><section className="sheet p-5"><h2 className="mb-2 text-2xl">Export</h2><p className="mb-4">Saves everything as one JSON file. It contains booking references, so keep it private. Photo captions are included, but not the pictures themselves.</p><div className="flex flex-wrap gap-2"><button className="btn btn-main" onClick={save}>Download backup</button><button className="btn" onClick={() => navigator.clipboard.writeText(json()).then(() => say('Copied'), () => setErr('Copying was blocked. Use the download instead.'))}>Copy as text</button></div></section>
       <section className="sheet p-5"><h2 className="mb-2 text-2xl">Import</h2><p className="mb-4">Replaces the whole trip with a backup file. You are asked first, and can undo.</p><label className="text-sm">Backup file<input id="import" type="file" accept="application/json,.json" className="field mt-1" onChange={async e => { const el = e.target, f = el.files?.[0]; if (!f) return; setErr(''); try { const next = await readBackup(f), old = data; ask(`Replace the current trip with ${f.name}?${sync === 'device' ? '' : ' This changes it for every traveler.'}`, 'Replace trip', () => { store.replaceAll(next); say('Trip imported', () => store.replaceAll(old)) }) } catch (x) { setErr((x as Error).message) } el.value = '' }} /></label></section></div>
     {err && <p role="alert" className="mt-4 font-medium text-beni">{err}</p>}
-    {signOut && <section className="mt-8"><h2 className="mb-2 text-2xl">This phone</h2><p className="mb-3">Signing out removes the offline copy from this device.</p><button className="btn" onClick={() => pending ? ask(`${pending} changes have not synced yet and would be lost. Sign out anyway?`, 'Sign out', signOut) : signOut()}>Sign out</button></section>}
+    {signOut && <section className="mt-8"><h2 className="mb-2 text-2xl">This phone</h2><p className="mb-3">Signing out removes the offline copy from this device.</p><button className="btn" onClick={() => pending + waiting.length ? ask(`${pending} changes and ${waiting.length} photos have not synced yet and would be lost. Sign out anyway?`, 'Sign out', signOut) : signOut()}>Sign out</button></section>}
     <Credits /></Main>
 }
 function Credits() {

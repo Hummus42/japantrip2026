@@ -9,7 +9,7 @@ import { resolve } from 'node:path'
 
 const CSP = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self' data:",
-  "img-src 'self' data: blob: https:", "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://tiles.openfreemap.org", "worker-src 'self' blob:",
+  "img-src 'self' data: blob: https:", "connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co https://tiles.openfreemap.org", "worker-src 'self' blob:",
   "object-src 'none'", "base-uri 'self'", "form-action 'self'",
 ].join('; ')
 

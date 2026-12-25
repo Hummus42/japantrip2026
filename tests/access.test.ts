@@ -11,6 +11,11 @@ beforeAll(async () => {
     create publication supabase_realtime;
     alter default privileges in schema public grant all on tables to anon, authenticated;`)
   await db.exec(readFileSync('supabase/schema.sql', 'utf8'))
+  await db.exec(`create schema storage; grant usage on schema storage to authenticated, anon;
+    create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (bucket_id text, name text); alter table storage.objects enable row level security; grant select, insert, update, delete on storage.objects to authenticated, anon;
+    create function storage.foldername(name text) returns text[] language sql as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$; grant execute on function storage.foldername(text) to authenticated, anon;`)
+  await db.exec(readFileSync('supabase/photos.sql', 'utf8'))
   await db.exec(`insert into auth.users values ('${us}', 'first@example.com'), ('${stranger}', 'x@example.com')`)
   await db.exec(readFileSync('supabase/add-travelers.sql', 'utf8'))
   await as('authenticated', us, `insert into items (trip_id, collection, id, data) values ('our-trip', 'notes', 'n1', '{"a":1}')`)
@@ -30,4 +35,12 @@ it('does not let anyone add themselves to a trip', async () => { await expect(as
 it('refuses signed-out visitors and hard deletes', async () => {
   await expect(as('anon', null, 'select * from items')).rejects.toThrow(/permission denied/)
   await expect(as('authenticated', us, 'delete from items')).rejects.toThrow(/permission denied/)
+})
+it('keeps photo files to the travelers, inside their own folder', async () => {
+  const add = (who: string, name: string) => as('authenticated', who, `insert into storage.objects values ('trip-photos', '${name}')`)
+  await add(us, 'our-trip/a.jpg'); expect(await as('authenticated', us, 'select name from storage.objects')).toHaveLength(1)
+  await expect(add(us, 'other-trip/a.jpg')).rejects.toThrow(/row-level security/); await expect(add(us, 'a.jpg')).rejects.toThrow(/row-level security/); await expect(add(stranger, 'our-trip/b.jpg')).rejects.toThrow(/row-level security/)
+  expect(await as('authenticated', stranger, 'select name from storage.objects')).toEqual([]); expect(await as('anon', null, 'select name from storage.objects')).toEqual([])
+  await as('authenticated', stranger, 'delete from storage.objects'); expect(await as('authenticated', us, 'select name from storage.objects')).toHaveLength(1)
+  expect((await db.query<any>('select public from storage.buckets')).rows[0].public).toBe(false)
 })

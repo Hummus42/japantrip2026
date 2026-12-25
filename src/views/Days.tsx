@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { list, useApp } from '../ctx'
 import { CityBand, Ext, Picture, Select, Tate } from '../components/ui'
+import { DayPhotos } from '../components/Snaps'
 import { Stop } from '../components/Stop'
 import { blank } from '../components/Editor'
 import { CATS, CITIES } from '../lib/theme'
@@ -39,7 +40,8 @@ export function DayPage({ n }: { n: number }) {
         <div className="my-5 flex flex-wrap items-end gap-3"><div className="w-52"><Select label="Show" value={cat} onChange={setCat} options={[['', 'Everything'], ...Object.entries(CATS).filter(([k]) => all.some(a => a.cat === k)).map(([k, c]) => [k, c.name] as [string, string])]} /></div>
           <button className="btn btn-main" onClick={() => edit('activities', blank.activities({ date: d.date }), true)}>Add a stop</button><button className="btn" onClick={() => edit('days', d)}>Edit day</button></div>
         <ol>{acts.map(a => <Stop key={a.id} a={a} city={d.city} />)}</ol>
-        <label className="mt-4 block"><span className="font-display text-xl font-semibold">Notes for the day</span><textarea key={d.id + d.notes} rows={4} className="field mt-2" defaultValue={d.notes} placeholder="Anything worth remembering" onBlur={e => e.target.value !== d.notes && store.patch('days', d.id, { notes: e.target.value })} /></label>
+        <DayPhotos date={d.date} />
+        <label className="mt-8 block"><span className="font-display text-xl font-semibold">Notes for the day</span><textarea key={d.id + d.notes} rows={4} className="field mt-2" defaultValue={d.notes} placeholder="Anything worth remembering" onBlur={e => e.target.value !== d.notes && store.patch('days', d.id, { notes: e.target.value })} /></label>
         <nav aria-label="Previous and next day" className="mt-8 grid grid-cols-2 gap-3">{prev ? <a className="btn" href={`#/day/${prev.n}`}>Day {prev.n}: {CITIES[prev.city].name}</a> : <span />}{next && <a className="btn" href={`#/day/${next.n}`}>Day {next.n}: {CITIES[next.city].name}</a>}</nav>
       </div>
     </main>

@@ -66,6 +66,9 @@ describe('store', () => {
     f.ctl.down = false; await again.refresh()
     expect(again.pending).toHaveLength(0); expect(f.rows.get('activitiesa2')!.data!.notes).toBe('offline edit'); expect(f.rows.get('shoppings1')!.data).toBeNull(); again.close()
   })
+  it('never drops photos when a backup is imported', async () => {
+    const s = new Store('k', null, mem()); await s.open(sample as any); s.put('photos', { id: 'p1', date: '2030-02-02' }); s.replaceAll(data); expect(s.data.photos.p1).toBeTruthy(); expect(Object.keys(s.data.activities)).toHaveLength(5)
+  })
   it('reports when the browser refuses to save', async () => { const s = new Store('k', null, { getItem: () => null, setItem: () => { throw Error('full') }, removeItem() {} }); await s.open(sample as any); expect(s.storageFailed).toBe(true) })
 })
 describe('map', () => {
