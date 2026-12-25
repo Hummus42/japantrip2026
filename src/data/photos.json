@@ -1,1 +1,439 @@
-{}
+{
+ "chureito": {
+  "alt": "Chureito Pagoda above snowy Fujiyoshida, with Mount Fuji",
+  "author": "Vitor Coelho Nisida from São Paulo, Brasil",
+  "license": "Public domain",
+  "licenseUrl": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_with_the_Ch%C5%ABrei-t%C5%8D_(53076346235).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_with_the_Ch%C5%ABrei-t%C5%8D_(53076346235).jpg"
+ },
+ "cover": {
+  "alt": "Chureito Pagoda and Mount Fuji",
+  "author": "Ximonic (Simo Räsänen)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ch%C5%ABrei-t%C5%8D_Pagoda_and_Mount_Fuji_in_Arakurayama_Sengen_Park_in_Fujiyoshida,_Yamanashi,_Japan,_2024_May.jpg"
+ },
+ "dulles": {
+  "alt": "Main terminal, Washington Dulles International Airport",
+  "author": "David Benbennick",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Washington_Dulles_International_Airport_main_terminal.jpg"
+ },
+ "haneda": {
+  "alt": "Haneda Airport Terminal 3",
+  "author": "Arne Müseler",
+  "license": "CC BY-SA 3.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Terminal_3_haneda_airport_tokyo.jpg"
+ },
+ "shibuya-night": {
+  "alt": "Shibuya Crossing at night",
+  "author": "Guwashi from Tokyo, Japan",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Shibuya_Night_(HDR).jpg"
+ },
+ "akihabara": {
+  "alt": "Akihabara at night",
+  "author": "ElHeineken",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Akihabara_Night.jpg"
+ },
+ "kanda-myojin": {
+  "alt": "Kanda Myojin shrine at night",
+  "author": "Aimaimyi",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kanda_Myojin_-01.jpg"
+ },
+ "ameyoko": {
+  "alt": "Ameyoko market, Ueno",
+  "author": "Yoshikazu TAKADA from Tokyo, Japan",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ameya_Yokocho_(4042438662).jpg"
+ },
+ "sensoji": {
+  "alt": "Hozomon gate and pagoda, Sensoji",
+  "author": "Daderot",
+  "license": "Public domain",
+  "licenseUrl": "https://commons.wikimedia.org/wiki/File:Hozomon_and_pagoda,_Sensoji_Temple,_Asakusa,_Tokyo.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hozomon_and_pagoda,_Sensoji_Temple,_Asakusa,_Tokyo.jpg"
+ },
+ "tokyo-bay": {
+  "alt": "Rainbow Bridge over Tokyo Bay",
+  "author": "Otto Domes",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Rainbow_Bridge,_Tokyo_at_Night.jpg"
+ },
+ "skytree": {
+  "alt": "Tokyo Skytree at night",
+  "author": "Jitensha51",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_night.jpg",
+  "pos": "50% 45%"
+ },
+ "meiji-jingu": {
+  "alt": "Torii at Meiji Jingu",
+  "author": "Zairon",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Meiji-jingu_Torii_3.jpg"
+ },
+ "takeshita": {
+  "alt": "Takeshita Street, Harajuku",
+  "author": "Joe Mabel",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Harajuku_-_Takeshita_Street_12_(15554751987).jpg"
+ },
+ "shibuya-crossing": {
+  "alt": "Shibuya Crossing at dusk",
+  "author": "Benh LIEU SONG (Flickr)",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg"
+ },
+ "shibuya-sky": {
+  "alt": "The Shibuya Sky rooftop",
+  "author": "Stephen Kelly from San Francisco, CA, USA",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Shibuya_Sky_Observation_Deck_(53415730632).jpg"
+ },
+ "scramble-square": {
+  "alt": "Shibuya Crossing seen from Shibuya Scramble Square",
+  "author": "Dick Thomas Johnson from Tokyo, Japan",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_Shibuya_Crossing_(49997638992).jpg"
+ },
+ "tsukiji": {
+  "alt": "Tsukiji Outer Market",
+  "author": "Aimaimyi",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tsukiji_Outer_Market_-01.jpg"
+ },
+ "ginza": {
+  "alt": "Wako building, Ginza",
+  "author": "ITA-ATU",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ginza_Wako_2016.JPG"
+ },
+ "itoya": {
+  "alt": "Itoya, Ginza",
+  "author": "Beryllium Transistor",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Itoya_ginza.jpg",
+  "pos": "50% 40%"
+ },
+ "azabudai": {
+  "alt": "Azabudai Hills",
+  "author": "Supanut Arunoprayote",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Azabudai_Hills_Garden_Plaza_A_and_B_20241021.jpg"
+ },
+ "zojoji": {
+  "alt": "Tokyo Tower and Zojoji from above",
+  "author": "KimonBerlin",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_and_Zojoji_temple_(7475558188).jpg"
+ },
+ "tokyo-tower": {
+  "alt": "Tokyo Tower seen from Zojoji at night",
+  "author": "Joe Jones",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_night.jpg",
+  "pos": "50% 55%"
+ },
+ "tsurugaoka": {
+  "alt": "Tsurugaoka Hachimangu, Kamakura",
+  "author": "Ocdp",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Tsurugaoka_Hachimangu_001.jpg"
+ },
+ "enoden": {
+  "alt": "Enoden train near Kamakurakokomae",
+  "author": "Rsa",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:20211021_Enoden_501_Kamakura-Koko-Mae_Station.jpg"
+ },
+ "kamakurakokomae": {
+  "alt": "Railway crossing at Kamakurakokomae",
+  "author": "Dick Thomas Johnson",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Level_crossing_near_the_Kamakura-K%C5%8Dk%C5%8D-Mae_Station_03.jpg"
+ },
+ "kotokuin": {
+  "alt": "Great Buddha of Kamakura",
+  "author": "Dandy1022",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Great_Buddha_of_K%C5%8Dtoku-in_(Kamakura_Daibutsu).jpg"
+ },
+ "sea-candle": {
+  "alt": "Enoshima Sea Candle",
+  "author": "CCRBlack",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Enoshima_Sea_Candle.jpg",
+  "pos": "50% 50%"
+ },
+ "enoshima": {
+  "alt": "Bronze torii and shopping street, Enoshima",
+  "author": "江戸村のとくぞう",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Enoshima-3.jpg"
+ },
+ "shinkansen": {
+  "alt": "Shinkansen crossing the Fuji River below Mount Fuji",
+  "author": "Alpsdake",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_and_Shinkansen_N700.jpg",
+  "pos": "50% 75%"
+ },
+ "nishiki": {
+  "alt": "Nishiki Market, Kyoto",
+  "author": "pokpok313",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishiki_Ichiba_by_pokpok313_in_Kyoto.jpg"
+ },
+ "gion": {
+  "alt": "Hanamikoji Street, Gion",
+  "author": "663highland",
+  "license": "CC BY 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:150124_Gion_Kyoto_Japan01s3.jpg"
+ },
+ "yasaka-shrine": {
+  "alt": "Lantern-hung stage at Yasaka Shrine",
+  "author": "Basile Morin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:White_paper_lanterns_hanging_in_Buden_Yasaka_Shrine_in_Kyoto_Japan.jpg"
+ },
+ "fushimi-inari": {
+  "alt": "Torii path at Fushimi Inari",
+  "author": "Basile Morin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine,_Kyoto,_Japan.jpg"
+ },
+ "kiyomizudera": {
+  "alt": "The wooden stage of Kiyomizu-dera",
+  "author": "kazuh from Tokyo, Japan",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kiyomizu-dera.jpg"
+ },
+ "yasaka-pagoda": {
+  "alt": "Yasaka Pagoda, Higashiyama",
+  "author": "Basile Morin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_(Hokan-ji_Temple),_Kyoto,_Japan.jpg"
+ },
+ "bamboo": {
+  "alt": "Bamboo grove, Arashiyama",
+  "author": "Naokijp",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2021_Sagano_Bamboo_forest_in_Arashiyama,_Kyoto,_Japan.jpg"
+ },
+ "togetsukyo": {
+  "alt": "Togetsukyo Bridge at dusk",
+  "author": "Basile Morin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Togetsu-kyo_bridge_at_dusk,_Kyoto,_Japan.jpg"
+ },
+ "kinkakuji": {
+  "alt": "Kinkaku-ji and its pond",
+  "author": "Basile Morin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Water_reflection_of_Kinkaku-ji_Temple_with_blue_sky_and_white_clouds,_Kyoto,_Japan.jpg"
+ },
+ "nara-deer": {
+  "alt": "Sika deer in Nara Park",
+  "author": "Martin Falbisoner",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sika_deer_in_Nara_Park,_November_2016.jpg",
+  "pos": "50% 45%"
+ },
+ "todaiji": {
+  "alt": "Great Buddha Hall, Todai-ji",
+  "author": "663highland",
+  "license": "CC BY 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:Daibutsu-den_in_Todaiji_Nara01bs3200.jpg"
+ },
+ "kasuga": {
+  "alt": "Bronze lanterns at Kasuga Taisha",
+  "author": "Wicki",
+  "license": "Public domain",
+  "licenseUrl": "https://commons.wikimedia.org/wiki/File:Lanterns_at_Kasuga_Taisha.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Lanterns_at_Kasuga_Taisha.JPG"
+ },
+ "kaiyukan": {
+  "alt": "Whale shark at Osaka Aquarium Kaiyukan",
+  "author": "KimonBerlin",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Osaka_Aquarium_Kaiyukan_(5262933558).jpg"
+ },
+ "tempozan": {
+  "alt": "Osaka Aquarium and Tempozan Ferris Wheel",
+  "author": "KishujiRapid",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Osaka_Aquarium_KAIYUKAN_and_Ferris_wheel.jpg"
+ },
+ "shinsaibashi": {
+  "alt": "Shinsaibashi-suji shopping arcade",
+  "author": "Fabio Achilli from Milano, Italy",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2018_Shinsaibashi_Shopping_Arcade,_Shinsaibashi_(43477561214).jpg",
+  "pos": "50% 60%"
+ },
+ "kuromon": {
+  "alt": "Kuromon Market, Osaka",
+  "author": "Mr.ちゅらさん",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Osaka_Kuromon_Ichiba_Market_2017-12_(2).jpg",
+  "pos": "50% 45%"
+ },
+ "dotonbori": {
+  "alt": "Dotonbori canal at night",
+  "author": "Martin Falbisoner",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Dotonbori,_Osaka,_at_night,_November_2016.jpg",
+  "pos": "50% 60%"
+ },
+ "osaka-castle": {
+  "alt": "Osaka Castle",
+  "author": "Brandon1122334455",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Osaka_castle_tenshu.jpg"
+ },
+ "umeda-sky": {
+  "alt": "Umeda Sky Building from below",
+  "author": "Martin Falbisoner",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Umeda_Sky_Building,_Osaka,_November_2016_-01.jpg"
+ },
+ "tsuzumimon": {
+  "alt": "Tsuzumimon Gate, Kanazawa Station",
+  "author": "MaedaAkihiko",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kanazawa-STA_Tsuzumi-mon.jpg"
+ },
+ "omicho": {
+  "alt": "Omicho Market, Kanazawa",
+  "author": "Jpatokal (Wikivoyage)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Omicho_Market.JPG"
+ },
+ "higashi-chaya": {
+  "alt": "Higashi Chaya District, Kanazawa",
+  "author": "Andrea Schaffer from Sydney, Australia",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Higashi_Chaya_district,_Kanazawa_(3810704024).jpg"
+ },
+ "kenrokuen": {
+  "alt": "Rope-strung pines at Kenrokuen",
+  "author": "Winniepix",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kenrokuen_Garden,_Kanazawa_(53621201294).jpg"
+ },
+ "kappabashi": {
+  "alt": "The giant chef over Kappabashi",
+  "author": "Basile Morin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kappabashi-dori_streetcorner_(Kitchen_town_-_southern_end)_a_sunny_morning_in_Tokyo_Japan.jpg"
+ },
+ "shinjuku": {
+  "alt": "Kabukicho gate, Shinjuku",
+  "author": "Basile Morin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kabukicho_red_gate_and_colorful_neon_street_signs_at_night,_Shinjuku,_Tokyo,_Japan.jpg",
+  "pos": "50% 35%"
+ },
+ "kawaguchiko": {
+  "alt": "Mount Fuji across Lake Kawaguchi",
+  "author": "Alpsdake",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Lake_Kawaguchi_s2.jpg"
+ },
+ "oishi-park": {
+  "alt": "Mount Fuji from Oishi Park",
+  "author": "Alpsdake",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Oishi_Park.jpg"
+ },
+ "naramachi": {
+  "alt": "Merchant houses in Naramachi",
+  "author": "663highland",
+  "license": "CC BY 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:Naramachii02n4592.jpg"
+ },
+ "yoyogi-park": {
+  "alt": "Late November in Yoyogi Park",
+  "author": "Nesnad",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Fallinyoyogipark-nov30-2014.jpg"
+ },
+ "hasedera": {
+  "alt": "Hasedera Temple, Kamakura",
+  "author": "sailko",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hasedera_kannon,_giardini_09.JPG"
+ },
+ "tsutenkaku": {
+  "alt": "Tsutenkaku tower, Osaka",
+  "author": "Asgatlat",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ts%C5%ABtenkaku.JPG"
+ },
+ "kanazawa-castle": {
+  "alt": "Kanazawa Castle",
+  "author": "sergejf",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kanazawa_castle_2024-10.jpg"
+ }
+}
