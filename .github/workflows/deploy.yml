@@ -3,6 +3,11 @@ name: Deploy to GitHub Pages
 on: { workflow_dispatch: {} }
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: false }
+# These two values are public by design: every visitor's browser receives them, and they grant nothing
+# without a listed traveler's sign-in. A secret or service_role key must never be put here.
+env:
+  VITE_SUPABASE_URL: https://swxgnreeicwajopbgafl.supabase.co
+  VITE_SUPABASE_KEY: sb_publishable_kqBTntg9QyQXVAEFoEjXWg_NMPdB7b6
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -12,11 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm test
-      - name: Stop if sign-in is not configured
-        run: test -n "$VITE_SUPABASE_URL" -a -n "$VITE_SUPABASE_KEY" || { echo "Set the VITE_SUPABASE_URL and VITE_SUPABASE_KEY repository variables first."; exit 1; }
-        env: { VITE_SUPABASE_URL: "${{ vars.VITE_SUPABASE_URL }}", VITE_SUPABASE_KEY: "${{ vars.VITE_SUPABASE_KEY }}" }
       - run: npm run build
-        env: { VITE_SUPABASE_URL: "${{ vars.VITE_SUPABASE_URL }}", VITE_SUPABASE_KEY: "${{ vars.VITE_SUPABASE_KEY }}" }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }

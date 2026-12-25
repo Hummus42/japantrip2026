@@ -38,7 +38,7 @@ With no `.env` file the app runs in **device-only mode**: it asks for a trip fil
 
 Pages is free for public repositories. The workflow never runs by itself.
 
-1. **Settings > Secrets and variables > Actions > Variables**: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY`.
+1. The project URL and publishable key are at the top of `.github/workflows/deploy.yml`. Change them if you use another Supabase project.
 2. **Settings > Pages**: set the source to **GitHub Actions**.
 3. **Actions > Deploy to GitHub Pages > Run workflow**. It stops if sign-in is not configured.
 4. Open the site, sign in, and choose your trip file. That loads it for everyone.
