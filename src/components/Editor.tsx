@@ -3,6 +3,7 @@ import { useApp, list } from '../ctx'
 import { CATS, CITIES } from '../lib/theme'
 import { STATUSES, type Coll, type Item, type Place, type Reservation } from '../lib/types'
 import { clock, num, uid } from '../lib/format'
+import { HALAL } from '../lib/nearby'
 import { Dialog } from './ui'
 
 type F = [name: string, label: string, type: 'text' | 'area' | 'date' | 'time' | 'num' | 'url' | 'check' | 'select' | 'photo', opts?: [string, string][]]
@@ -47,7 +48,7 @@ export function Editor({ coll, item, isNew, onClose }: { coll: Coll; item: Item;
     shopping: [['item', 'Item', 'text'], ['store', 'Store', 'text'], ['location', 'Location', 'text'], ['city', 'City', 'select', cities], ['date', 'Shopping date', 'date'], ['expected', 'Expected price (JPY)', 'num'], ['actual', 'Actual price (JPY)', 'num'], ['photo', 'Product photo', 'photo'], ['url', 'Website', 'url'], ['notes', 'Notes', 'area'], ['bought', 'Purchased', 'check']],
     expenses: [['label', 'Expense', 'text'], ['cat', 'Category', 'select', same(EXPENSE_CATS)], ['cur', 'Currency', 'select', [['JPY', 'JPY'], ['USD', 'USD']]], ['planned', 'Planned', 'num'], ['actual', 'Actual', 'num'], ['date', 'Date', 'date'], ['notes', 'Notes', 'area']],
     checks: [['text', 'Item', 'text'], ['list', 'List', 'select', LISTS], ['due', 'Needed by', 'date']],
-    food: [['name', 'Restaurant', 'text'], ['city', 'City', 'select', cities], ['cuisine', 'Cuisine', 'text'], ['address', 'Address', 'text'], ['lat', 'Latitude, for the map', 'num'], ['lng', 'Longitude, for the map', 'num'], ['url', 'Website', 'url'], ['notes', 'Notes', 'area'], ['visited', 'Visited', 'check']],
+    food: [['name', 'Restaurant', 'text'], ['city', 'City', 'select', cities], ['cuisine', 'Cuisine', 'text'], ['halal', 'Halal', 'select', [['', 'Not set'], ...Object.entries(HALAL)]], ['hours', 'Opening hours', 'text'], ['address', 'Address', 'text'], ['lat', 'Latitude, for the map', 'num'], ['lng', 'Longitude, for the map', 'num'], ['url', 'Website', 'url'], ['notes', 'Notes', 'area'], ['visited', 'Visited', 'check']],
     notes: [['title', 'Title', 'text'], ['text', 'Note', 'area']],
     days: [['title', 'Title', 'text'], ['subtitle', 'Subtitle', 'text'], ['alert', 'Reminder', 'area'], ['notes', 'Day notes', 'area']],
     settings: [['heading', 'Heading', 'text'], ['rate', 'Yen per US dollar', 'num'], ['rateNote', 'Where the rate is from', 'text']],
@@ -74,7 +75,7 @@ export function Editor({ coll, item, isNew, onClose }: { coll: Coll; item: Item;
             const id = 'f-' + k, val = v[k] ?? ''
             if (type === 'check') return <label key={k} className="col-span-2 flex min-h-11 items-center gap-3"><input id={id} type="checkbox" className="tick" checked={!!v[k]} onChange={e => set(k, e.target.checked)} />{label}</label>
             return (
-              <div key={k} className={half.has(type) && k !== 'place' && k !== 'resId' && !(coll === 'activities' && k === 'date') ? 'col-span-1' : 'col-span-2'}>
+              <div key={k} className={half.has(type) && k !== 'halal' && k !== 'place' && k !== 'resId' && !(coll === 'activities' && k === 'date') ? 'col-span-1' : 'col-span-2'}>
                 <label htmlFor={id} className="text-sm">{label}</label>
                 {type === 'area' ? <textarea id={id} rows={3} className="field mt-1" value={val} onChange={e => set(k, e.target.value)} />
                   : type === 'select' ? <select id={id} className="field mt-1" value={val} onChange={e => set(k, e.target.value)}>{opts!.map(([o, l]) => <option key={o} value={o}>{l}</option>)}</select>

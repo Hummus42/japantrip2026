@@ -19,7 +19,7 @@ export interface Shop extends Item { item: string; store: string; location: stri
 export interface Expense extends Item { label: string; cat: string; planned: number | null; actual: number | null; cur: 'JPY' | 'USD'; date: string; notes: string }
 export interface Place extends Item { name: string; address: string; city: CityKey; kind?: string; lat?: number | null; lng?: number | null; coordSource?: string; phone?: string }
 export interface Check extends Item { list: string; text: string; done: boolean; due?: string }
-export interface Food extends Item { name: string; city: CityKey; cuisine: string; address: string; lat?: number | null; lng?: number | null; url: string; notes: string; visited: boolean }
+export interface Food extends Item { name: string; city: CityKey; cuisine: string; address: string; lat?: number | null; lng?: number | null; url: string; notes: string; visited: boolean; hours?: string; halal?: 'certified' | 'list' | 'check' | 'no' | '' }
 
 export const STATUSES = ['Not booked', 'Booked', 'Paid', 'Awaiting confirmation', 'Completed', 'Cancelled'] as const
 export type Status = (typeof STATUSES)[number]

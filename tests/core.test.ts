@@ -4,6 +4,7 @@ import { fromBackup, Store, toBackup, type Op, type Remote } from '../src/lib/st
 import { countdown, currentDay, endOf, jstClock, phase, sortActs, startOf } from '../src/lib/time'
 import { both, clock, safeUrl } from '../src/lib/format'
 import { englishLabels } from '../src/lib/english-map'
+import { away, metres, nearbyFood } from '../src/lib/nearby'
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } }
 const data = fromBackup(sample), S = data.settings.trip as any, days = Object.values(data.days).sort((a, b) => a.n - b.n) as any, A = data.activities as any
 /** An in-memory shared database that can be switched off. */
@@ -70,4 +71,16 @@ describe('map', () => {
     const out = englishLabels({ version: 8, sources: {}, layers: [{ id: 'city', type: 'symbol', source: 'a', layout: { 'text-field': ['get', 'name:nonlatin'] } }, { id: 'road', type: 'symbol', source: 'a', layout: { 'text-field': ['get', 'ref'] } }, { id: 'land', type: 'fill', source: 'a' }] } as any)
     expect(JSON.stringify(out.layers[0])).toContain('name:en'); expect(JSON.stringify(out.layers[0])).not.toContain('nonlatin'); expect(JSON.stringify(out.layers[1])).toContain('ref'); expect(out.layers[2]).toEqual({ id: 'land', type: 'fill', source: 'a' })
   })
+})
+describe('nearby food', () => {
+  const P: any = { a: { name: 'A', lat: 35, lng: 135 }, b: { name: 'B', lat: 35.01, lng: 135 }, far: { name: 'Far', lat: 36, lng: 136 }, hotel: { name: 'Hotel', lat: 35.05, lng: 135 }, blank: { name: 'Blank', lat: null, lng: null } }
+  const stop = (id: string, start: string, o = {}) => ({ ...A.a3, id, start, end: '', cat: 'sight', title: id, ...o }), meal = (start: string, o = {}) => stop('meal', start, { cat: 'food', title: 'Lunch', ...o })
+  const food = (id: string, lat: any, o = {}) => ({ id, name: id, city: 'kyoto', cuisine: '', address: '', url: '', notes: '', visited: false, lat, lng: 135, ...o }) as any, day = { hotel: 'hotel' } as any
+  const run = (m: any, rest: any[], foods: any[]) => nearbyFood(m, [m, ...rest], P, foods, day).map(p => p.food.id + ':' + p.from)
+  it('measures real distances', () => { expect(metres(P.a, P.b)).toBeGreaterThan(1105); expect(metres(P.a, P.b)).toBeLessThan(1120); expect(away(430)).toBe('450 m'); expect(away(1240)).toBe('1.2 km') })
+  it('uses the stops before and after, skipping unpinned ones', () => expect(run(meal('12:00'), [stop('x', '09:00', { place: 'a' }), stop('y', '11:00', { place: 'blank' }), stop('z', '14:00', { place: 'b' })], [food('f1', 35.001), food('f2', 35.0105), food('f3', 35.2), food('none', null)])).toEqual(['f2:B', 'f1:A']))
+  it('never suggests the city we just left', () => expect(run(meal('12:00'), [stop('x', '08:00', { place: 'a' }), stop('t', '09:00', { transport: 'train' }), stop('y', '14:00', { place: 'b' })], [food('old', 34.995), food('new', 35.011)])).toEqual(['new:B']))
+  it('ignores where a train leaves from', () => expect(run(meal('12:00'), [stop('t', '09:00', { place: 'a', transport: 'train' })], [food('f1', 35.001)])).toEqual([]))
+  it('counts the hotel at dinner, but not before more travel', () => { expect(run(meal('19:00'), [], [food('f', 35.05)])).toEqual(['f:Hotel']); expect(run(meal('12:00'), [], [food('f', 35.05)])).toEqual([]); expect(run(meal('18:15'), [stop('t', '19:00', { transport: 'train' })], [food('f', 35.05)])).toEqual([]) })
+  it('leaves booked meals and breakfast alone, and lists non-halal last', () => { const s = [stop('x', '07:00', { place: 'a' })]; expect(run(meal('19:00', { resId: 'r' }), s, [food('f', 35)])).toEqual([]); expect(run(meal('08:00', { title: 'Breakfast' }), s, [food('f', 35)])).toEqual([]); expect(run(meal('12:00'), s, [food('no', 35, { halal: 'no' }), food('yes', 35.005, { halal: 'list' })])).toEqual(['yes:A', 'no:A']) })
 })

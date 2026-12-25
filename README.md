@@ -54,6 +54,7 @@ To edit in bulk, change the JSON file and import it again. Importing replaces th
 
 - Times are 24-hour and local. `tz` is `JST` or `ET`.
 - An activity's `resId` links it to a reservation, so its booking status is stored once.
+- Lunches and dinners suggest saved restaurants within about 1.6 km (`src/lib/nearby.ts`). A restaurant needs `lat` and `lng` for this.
 - An unknown price is `null`, never a guess.
 - `ET` is fixed at UTC-5, which is right for winter dates only.
 
