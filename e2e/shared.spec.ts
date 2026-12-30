@@ -4,15 +4,16 @@ const URL_ = 'http://localhost:4174'
 test.beforeEach(({ context }) => context.routeWebSocket(/supabase/, () => {}))
 /** Stands in for Supabase so the sign-in and sync flows can be driven without an account. */
 function backend(member = true) {
-  const rows = new Map<string, any>(), files = new Map<string, Buffer>(), ctl = { filesDown: false }
+  const rows = new Map<string, any>(), files = new Map<string, Buffer>(), ctl = { filesDown: false, itemsDown: '' }
   for (const [collection, items] of Object.entries(sample.collections)) for (const d of items as any[]) rows.set(collection + d.id, { trip_id: 't', collection, id: d.id, data: d, deleted: false })
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
-  return { rows, files, ctl, attach: (c: BrowserContext) => c.route('https://test.supabase.co/**', async r => {
+  const who = (q: any) => (q.postDataJSON().email.startsWith('second') ? 'u2' : 'u1')
+  return { rows, files, ctl, attach: (c: BrowserContext, phone = '') => c.route('https://test.supabase.co/**', async r => {
     const q = r.request(), u = new URL(q.url()), json = (status: number, body: unknown) => r.fulfill({ status, headers: cors, json: body })
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors })
-    if (u.pathname.endsWith('/token')) return q.postDataJSON().password === 'right' ? json(200, { access_token: 'x.' + Buffer.from(JSON.stringify({ sub: 'u1', exp: 4e9 })).toString('base64url') + '.x', token_type: 'bearer', expires_in: 3600, refresh_token: 'r', user: { id: 'u1', aud: 'authenticated', email: 'first@example.com' } }) : json(400, { code: 'invalid_credentials', message: 'Invalid login credentials' })
+    if (u.pathname.endsWith('/token')) return q.postDataJSON().password === 'right' ? json(200, { access_token: 'x.' + Buffer.from(JSON.stringify({ sub: who(q), exp: 4e9 })).toString('base64url') + '.x', token_type: 'bearer', expires_in: 3600, refresh_token: 'r', user: { id: who(q), aud: 'authenticated', email: 'first@example.com' } }) : json(400, { code: 'invalid_credentials', message: 'Invalid login credentials' })
     if (u.pathname.endsWith('/trip_members')) return json(200, member ? [{ trip_id: 't' }] : [])
-    if (u.pathname.endsWith('/items')) { if (q.method() === 'GET') return json(200, [...rows.values()]); for (const x of q.postDataJSON()) rows.set(x.collection + x.id, x); return r.fulfill({ status: 201, headers: cors }) }
+    if (u.pathname.endsWith('/items')) { if (phone && ctl.itemsDown === phone) return r.abort(); const only = u.searchParams.get('collection')?.slice(3); if (q.method() === 'GET') return json(200, [...rows.values()].filter(x => !only || x.collection === only)); for (const x of q.postDataJSON()) rows.set(x.collection + x.id, x); return r.fulfill({ status: 201, headers: cors }) }
     if (u.pathname.startsWith('/storage/')) {
       if (ctl.filesDown) return r.abort()
       if (q.method() === 'DELETE') { for (const p of q.postDataJSON().prefixes) files.delete(p); return json(200, []) }
@@ -23,7 +24,7 @@ function backend(member = true) {
     return json(200, {})
   }) }
 }
-async function signIn(c: BrowserContext, password = 'right') { const p = await c.newPage(); await p.goto(URL_); await p.getByLabel('Email').fill('first@example.com'); await p.getByLabel('Password').fill(password); await p.getByRole('button', { name: 'Sign in' }).click(); return p }
+async function signIn(c: BrowserContext, password = 'right', email = 'first@example.com') { const p = await c.newPage(); await p.goto(URL_); await p.getByLabel('Email').fill(email); await p.getByLabel('Password').fill(password); await p.getByRole('button', { name: 'Sign in' }).click(); return p }
 test('signed-out visitors see only the sign-in page', async ({ context }) => { const b = backend(); await b.attach(context); const p = await signIn(context, 'wrong'); await expect(p.getByRole('alert')).toContainText('do not match'); expect(await p.content()).not.toContain('Example museum') })
 test('an account that is not on the list sees nothing', async ({ context }) => { await backend(false).attach(context); const p = await signIn(context); await expect(p.getByText('not on the traveler list')).toBeVisible() })
 test('two phones share changes, and signing out clears the device', async ({ browser }) => {
@@ -45,4 +46,25 @@ test('a photo taken with no signal uploads later and appears on the other phone'
   b.ctl.filesDown = false; await p.evaluate(() => dispatchEvent(new Event('online'))); await expect(p.locator('#stop-a2').getByRole('button', { name: /^Open photo/ })).toBeVisible(); await expect.poll(() => b.files.size).toBe(2); expect([...b.files.keys()].every(k => k.startsWith('t/'))).toBe(true)
   const q = await signIn(two); await expect(q.getByRole('heading', { name: 'Stamp book' })).toBeVisible(); await q.goto(URL_ + '/#/photos'); await expect(q.locator('main img[src^=blob]')).toBeVisible()
   await q.getByRole('button', { name: /^Open photo/ }).click(); await q.getByRole('button', { name: 'Delete' }).click(); await q.getByRole('button', { name: 'Delete photo' }).click(); await expect.poll(() => b.files.size).toBe(0); await one.close(); await two.close()
+})
+test('two phones play a whole battle, through a tunnel, and agree on the winner', async ({ browser }) => {
+  test.setTimeout(60000)
+  const b = backend(), one = await browser.newContext(), two = await browser.newContext(); for (const id of [376, 255, 150, 94]) b.rows.set('settingsmon-' + id, { trip_id: 't', collection: 'settings', id: 'mon-' + id, data: { id: 'mon-' + id, found: '2030-01-01' }, deleted: false })
+  for (const [c, n] of [[one, 'one'], [two, 'two']] as const) { await c.routeWebSocket(/supabase/, () => {}); await c.route('https://raw.githubusercontent.com/**', r => r.abort()); await b.attach(c, n) }
+  const p = await signIn(one), q = await signIn(two, 'right', 'second@example.com'); for (const x of [p, q]) { await expect(x.getByRole('heading', { name: 'Stamp book' })).toBeVisible(); await x.goto(URL_ + '/#/battle') }
+  const team = async (x: typeof p, go: string) => { for (const n of ['Metagross', 'Torchic', 'Mewtwo']) await x.getByRole('button', { name: new RegExp(n) }).click(); await x.getByRole('button', { name: go }).click() }
+  await p.getByLabel('Your trainer name').fill('Red'); await p.getByRole('button', { name: 'Challenge the other phone' }).click(); await team(p, 'Send the challenge'); await expect(p.getByText('Waiting for your rival')).toBeVisible()
+  await q.getByLabel('Your trainer name').fill('Blue'); await expect(q.getByText('Red challenges you!')).toBeVisible({ timeout: 12000 }); await q.getByRole('button', { name: 'Accept the challenge' }).click(); await team(q, 'Start the battle')
+  const story = (x: typeof p) => x.locator('section[aria-label=Battle] > button').first(), choose = async (x: typeof p) => { await x.evaluate(() => { const g = document.querySelector('section[aria-label=Battle]'); const a = [...(g?.querySelectorAll('ul button') ?? [])].find(e => !(e as HTMLButtonElement).disabled) as HTMLElement | undefined; const more = g?.querySelector('span.text-beni')?.parentElement; (more ?? a)?.click() }) }
+  await expect(story(p)).toBeVisible({ timeout: 10000 })
+  // Phone one goes into a tunnel, chooses, reloads, and comes out again.
+  b.ctl.itemsDown = 'one'; for (let i = 0; i < 4 && !(await p.getByText('No signal. Your move is saved').isVisible()); i++) { await choose(p); await p.waitForTimeout(300) } await expect(p.getByText('No signal. Your move is saved')).toBeVisible({ timeout: 8000 })
+  expect([...b.rows.values()].find(r => r.collection === 'games' && r.data.name === 'Red').data.acts).toHaveLength(0); await p.reload(); await expect(p.getByText('No signal. Your move is saved')).toBeVisible({ timeout: 8000 }); b.ctl.itemsDown = ''
+  await expect.poll(() => [...b.rows.values()].find(r => r.collection === 'games' && r.data.name === 'Red').data.acts.length, { timeout: 8000 }).toBe(1)
+  const over = (x: typeof p) => x.getByRole('button', { name: 'Battle again' }).isVisible()
+  // The live connection is stubbed out here, so nudge each phone to look for the other's move.
+  for (let i = 0; i < 400 && !((await over(p)) && (await over(q))); i++) { for (const x of [p, q]) { await choose(x); await x.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))) } await p.waitForTimeout(30) }
+  const says = await story(p).textContent(); expect(says).toMatch(/^(Red|Blue) wins the battle!/); expect(await story(q).textContent()).toBe(says)
+  await expect.poll(() => [...b.rows.values()].filter(r => r.collection === 'games').map(r => r.data.result).sort()).toEqual(['lost', 'won'])
+  await p.getByRole('button', { name: 'Back to the lobby' }).click(); await expect(p.getByText(/Your record: (1 won, 0 lost|0 won, 1 lost)/)).toBeVisible(); await one.close(); await two.close()
 })

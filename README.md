@@ -86,6 +86,10 @@ npm run privacy-check
 
 Forty Pokémon are hidden around the app. Who hides where is in `src/lib/hidden.ts`. Sprites load from PokéAPI and are not stored here. Pokémon is © Nintendo, Creatures and GAME FREAK.
 
+### Pokémon battle
+
+The Pokémon you find can battle, on two phones or by passing one back and forth. The rules are in `src/lib/battle.ts`. Each phone saves only its own choices, and both work out the same match from them, so a move made without signal can arrive later. Raise `BATTLE_VERSION` whenever a rule or number changes.
+
 ## Credits
 
 Photos are from Wikimedia Commons under their own licenses. Authors, licenses and links are in `src/data/photos.json` and in the app under **Backup and settings**. Map: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. The Japan outline is from Natural Earth (public domain).

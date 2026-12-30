@@ -8,6 +8,8 @@ export interface Ctx {
   say: (text: string, undo?: () => void) => void
   ask: (text: string, action: string, run: () => void) => void
   signOut?: () => void
+  /** The signed-in traveler, or 'device' when the trip lives on this device only. */
+  me: string
   snaps: Snaps
 }
 export const AppCtx = createContext<Ctx>(null!)

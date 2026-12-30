@@ -52,7 +52,7 @@ test('export and import give back the same trip', async ({ page }) => {
 })
 test('every page fits the screen and has no errors', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); await open(page)
-  for (const w of [undefined, 360]) { if (w) await page.setViewportSize({ width: w, height: 740 }); for (const h of ['', 'days', 'day/2', 'bookings', 'hotels', 'shop', 'map', 'budget', 'lists', 'food', 'search', 'backup', 'print', 'dex', 'photos']) { await page.goto('/#/' + h); await expect(page.locator('main, h1').first()).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), h).toBeLessThanOrEqual(0) } }
+  for (const w of [undefined, 360]) { if (w) await page.setViewportSize({ width: w, height: 740 }); for (const h of ['', 'days', 'day/2', 'bookings', 'hotels', 'shop', 'map', 'budget', 'lists', 'food', 'search', 'backup', 'print', 'dex', 'photos', 'battle']) { await page.goto('/#/' + h); await expect(page.locator('main, h1').first()).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), h).toBeLessThanOrEqual(0) } }
   expect(errors).toEqual([])
 })
 test('reloads with no connection', async ({ page, context }) => {
@@ -83,4 +83,13 @@ test('photos can be added to a stop and a day, viewed, captioned, moved and dele
   await v.getByRole('button', { name: 'Delete' }).click(); await v.getByRole('button', { name: 'Keep it' }).click(); await v.getByRole('button', { name: 'Caption or move' }).click(); await v.locator('#snap-day').selectOption('2030-02-03')
   await expect(page.locator('#stop-a2 li, #stop-a2').getByRole('button', { name: /^Open photo/ })).toHaveCount(1); await v.getByRole('button', { name: 'Close' }).click(); await page.goto('/#/photos'); await expect(page.getByRole('button', { name: 'Open photo: Gate at dusk' })).toBeVisible()
   await page.getByRole('button', { name: 'Open photo: Gate at dusk' }).click(); await v.getByRole('button', { name: 'Delete' }).click(); await v.getByRole('button', { name: 'Delete photo' }).click(); await expect(v).toHaveCount(0); await expect(page.getByText('2 photos')).toBeVisible(); expect(errors).toEqual([])
+})
+test('two people can battle on one phone, and a reload keeps the match', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); await open(page); await page.goto('/#/battle'); await expect(page.getByText('Find a hidden Pokémon first')).toBeVisible()
+  for (const h of ['shop', 'food']) { await page.goto('/#/' + h); await page.getByRole('button', { name: 'Something is hiding here' }).click() }
+  await page.goto('/#/battle'); await expect(page.getByText('Two phones')).toHaveCount(0); await page.getByLabel('First player').fill('Red'); await page.getByLabel('Second player').fill('Blue'); await page.getByRole('button', { name: 'Play on this phone' }).click()
+  for (const go of ['Next, Blue', 'Start the battle']) { await page.getByRole('button', { name: /Delibird/ }).click(); await page.getByRole('button', { name: /Munchlax/ }).click(); await page.getByRole('button', { name: go }).click() }
+  const story = page.locator('section[aria-label=Battle] > button').first(); await story.click(); await page.getByRole('button', { name: 'I’m Red' }).click(); await page.getByRole('button', { name: /^Present/ }).click(); await expect(page.getByText('Blue’s turn')).toBeVisible(); await page.reload(); await page.getByRole('button', { name: 'I’m Blue' }).click()
+  await page.getByRole('button', { name: 'Switch Pokémon' }).click(); await page.getByRole('button', { name: /^Munchlax/ }).click(); await expect(story).toContainText('Blue sent out Munchlax!'); for (let i = 0; i < 8 && !(await page.getByText('Red’s turn').isVisible()); i++) await story.click()
+  await expect(page.getByText('Red’s turn')).toBeVisible(); await page.getByRole('button', { name: 'Leave battle' }).click(); await page.getByRole('dialog').getByRole('button', { name: 'Leave battle' }).click(); await expect(page.getByRole('button', { name: 'Play on this phone' })).toBeVisible(); expect(errors).toEqual([])
 })

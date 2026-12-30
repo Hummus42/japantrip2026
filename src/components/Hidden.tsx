@@ -4,7 +4,7 @@ import { MONS, monAt, peekY, spriteUrl, standY, type Mon } from '../lib/hidden'
 import { Title } from './ui'
 
 export const foundCount = (settings: Record<string, any>) => MONS.filter(m => settings[m.key]).length
-const Sprite = ({ m, className = '' }: { m: Mon; className?: string }) => {
+export const Sprite = ({ m, className = '' }: { m: Mon; className?: string }) => {
   const [ok, setOk] = useState(true)
   return ok ? <img src={spriteUrl(m)} crossOrigin="anonymous" alt="" width={96} height={96} draggable={false} className={`[image-rendering:pixelated] ${className}`} onError={() => setOk(false)} /> : null
 }
@@ -32,6 +32,7 @@ export function Dex() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
       <Title sub={n === MONS.length ? 'You found them all. A true Pokémon Master.' : `${n} of ${MONS.length} found. Look closely at the photos, and at the very end of each page.`}>Hidden Pokémon</Title>
+      {n > 0 && <a className="btn btn-main mb-6" href="#/battle">Battle with them</a>}
       <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">{MONS.map(m => { const f = !!data.settings[m.key]; return (
         <li key={m.key} className="sheet flex flex-col items-center px-2 pb-3 text-center"><Sprite m={m} className={f ? '' : 'opacity-25 brightness-0'} /><p className="text-sm font-medium leading-tight">{f ? m.name : '???'}</p>{f && <p className="mt-1 text-[13px] leading-snug text-ink/75">{m.line}</p>}</li>) })}</ul>
       <p className="mt-6 text-sm text-ink/70">Sprites from PokéAPI. Pokémon is © Nintendo, Creatures and GAME FREAK. This is a private fan extra, not an official product.</p>

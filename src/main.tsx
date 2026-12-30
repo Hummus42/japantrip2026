@@ -14,6 +14,7 @@ import { supabase, supabaseRemote } from './lib/remote'
 import type { Backup, Coll, Day, Item, Settings } from './lib/types'
 import { Dialog, Picture } from './components/ui'
 import { Dex, foundCount, PageHidden } from './components/Hidden'
+import Battle, { ChallengeBar, forgetLocalBattle } from './components/Battle'
 import { MONS, spriteUrl } from './lib/hidden'
 import { Editor } from './components/Editor'
 import Home from './views/Home'
@@ -25,10 +26,10 @@ import { BackupPage, Budget, FoodNotes, Lists, readBackup, Search } from './view
 
 const CACHE = 'winter-escape:v1:', TRIP = 'winter-escape:trip', LAST = 'winter-escape:last-user'
 const route = () => location.hash.replace(/^#\/?/, '').split('/')
-const TABS = [['', 'Today'], ['days', 'Days'], ['map', 'Map'], ['bookings', 'Bookings'], ['shop', 'Shopping']], MORE = [['photos', 'Our photos'], ['hotels', 'Hotels'], ['budget', 'Budget'], ['lists', 'Checklists'], ['food', 'Food and notes'], ['search', 'Search'], ['print', 'Print view'], ['backup', 'Backup and settings']]
+const TABS = [['', 'Today'], ['days', 'Days'], ['map', 'Map'], ['bookings', 'Bookings'], ['shop', 'Shopping']], MORE = [['photos', 'Our photos'], ['battle', 'Pokémon battle'], ['hotels', 'Hotels'], ['budget', 'Budget'], ['lists', 'Checklists'], ['food', 'Food and notes'], ['search', 'Search'], ['print', 'Print view'], ['backup', 'Backup and settings']]
 const SYNC = { device: 'This device only', synced: 'Synced', saving: 'Saving', offline: 'Offline, will sync later', error: 'Could not sync, retrying' }
 
-function Shell({ store, snaps, signOut }: { store: Store; snaps: Snaps; signOut?: () => void }) {
+function Shell({ store, snaps, me, signOut }: { store: Store; snaps: Snaps; me: string; signOut?: () => void }) {
   const { data, sync, pending, storageFailed } = useStore(store), [r, setR] = useState(route), [now, setNow] = useState(Date.now), [menu, setMenu] = useState(false)
   const [ed, setEd] = useState<{ coll: Coll; item: Item; isNew: boolean } | null>(null), [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null), [q, setQ] = useState<{ text: string; action: string; run: () => void } | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -43,15 +44,15 @@ function Shell({ store, snaps, signOut }: { store: Store; snaps: Snaps; signOut?
   useEffect(() => { if (!navigator.serviceWorker?.controller) return; const t = setTimeout(() => MONS.forEach(m => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = spriteUrl(m) }), 5000); return () => clearTimeout(t) }, [])
   const say = useCallback((text: string, undo?: () => void) => { clearTimeout(timer.current); setToast({ text, undo }); timer.current = setTimeout(() => setToast(null), 7000) }, [])
   if (!settings || !days.length) return <Welcome store={store} loading={!!signOut && sync === 'device'} failed={sync === 'error' || sync === 'offline'} signOut={signOut} />
-  const ctx: Ctx = { store, data, settings, days, now, route: r, sync, pending, storageFailed, signOut, snaps, say, edit: (coll, item, isNew = false) => setEd({ coll, item, isNew }), ask: (text, action, run) => setQ({ text, action, run }) }
+  const ctx: Ctx = { store, data, settings, days, now, route: r, sync, pending, storageFailed, signOut, me, snaps, say, edit: (coll, item, isNew = false) => setEd({ coll, item, isNew }), ask: (text, action, run) => setQ({ text, action, run }) }
   const page = r[0], active = page === 'day' ? 'days' : page
-  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage />, dex: <Dex />, photos: <AlbumPage /> }[page] ?? <Home />
+  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage />, dex: <Dex />, battle: <Battle />, photos: <AlbumPage /> }[page] ?? <Home />
   return (
     <AppCtx.Provider value={ctx}>
       <header className="noprint sticky top-0 z-30 border-b border-line bg-paper pt-[env(safe-area-inset-top)]"><div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8"><a href="#/" className="flex items-center gap-2.5 font-display text-lg font-semibold"><i aria-hidden className="size-4 rounded-full bg-beni" />{settings.heading}</a>
         <nav aria-label="Main" className="hidden gap-6 md:flex">{TABS.map(([h, l]) => <a key={h} href={'#/' + h} aria-current={active === h ? 'page' : undefined} className={`inline-flex min-h-11 items-center border-b-2 ${active === h ? 'border-beni' : 'border-transparent'}`}>{l}</a>)}</nav><button className="btn border-0 px-2" aria-expanded={menu} onClick={() => setMenu(true)}>More</button></div></header>
       {storageFailed && <p role="alert" className="bg-beni px-4 py-2 text-center text-white">This browser is not letting us save on the device. Export a backup before you close the page.</p>}
-      <div className="pb-28 md:pb-16">{view}<PageHidden key={page} page={page || 'home'} /></div>
+      <div className="pb-28 md:pb-16">{page !== 'battle' && <ChallengeBar />}{view}<PageHidden key={page} page={page || 'home'} /></div>
       <nav aria-label="Tabs" className="noprint fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden">{TABS.map(([h, l]) => <a key={h} href={'#/' + h} aria-current={active === h ? 'page' : undefined} className={`flex min-h-13 items-center justify-center border-t-3 text-[13px] ${active === h ? 'border-beni font-medium text-beni' : 'border-transparent'}`}>{l}</a>)}</nav>
       <Dialog open={menu} onClose={() => setMenu(false)} title="More"><ul className="divide-y divide-line">{MORE.map(([h, l]) => <li key={h}><a href={'#/' + h} onClick={() => setMenu(false)} className="flex min-h-12 items-center text-lg">{l}</a></li>)}{foundCount(data.settings) > 0 && <li><a href="#/dex" onClick={() => setMenu(false)} className="flex min-h-12 items-center text-lg">Hidden Pokémon ({foundCount(data.settings)} of {MONS.length})</a></li>}</ul><p className="mt-3 text-sm" role="status">{SYNC[sync]}{pending > 0 && ` (${pending} waiting)`}</p><button className="btn mt-3 w-full" onClick={() => setMenu(false)}>Close</button></Dialog>
       {ed && <Editor {...ed} onClose={() => setEd(null)} />}
@@ -95,13 +96,13 @@ function Shared() {
     void supabase!.from('trip_members').select('trip_id').limit(1).then(({ data, error }) => { if (!live) return; const id = data?.[0]?.trip_id; if (id) { localStorage.setItem(TRIP + ':' + user, id); open(id) } else if (!error) { s?.wipe(); void ph?.wipe(); s = null; setStore(null); localStorage.removeItem(TRIP + ':' + user); setDenied('This account is not on the traveler list.') } else if (!known) setDenied('Could not reach the trip. Check your connection.') })
     return () => { live = false; s?.close(); ph?.close(); setStore(null); setDenied('') }
   }, [user, tries])
-  const signOut = async () => { store?.wipe(); await snaps?.wipe(); if (user) localStorage.removeItem(TRIP + ':' + user); localStorage.removeItem(LAST); await supabase!.auth.signOut({ scope: 'local' }); location.hash = '' }
+  const signOut = async () => { store?.wipe(); forgetLocalBattle(); await snaps?.wipe(); if (user) localStorage.removeItem(TRIP + ':' + user); localStorage.removeItem(LAST); await supabase!.auth.signOut({ scope: 'local' }); location.hash = '' }
   if (!user) return session === undefined ? <Cover><p role="status">Opening the trip…</p></Cover> : <Login />
   if (!store || !snaps) return <Cover>{denied ? <><p role="alert" className="mb-4">{denied}</p><div className="flex gap-3"><button className="btn btn-main" onClick={() => { setDenied(''); retry(tries + 1) }}>Try again</button><button className="btn" onClick={signOut}>Sign out</button></div></> : <p role="status">Opening the trip…</p>}</Cover>
-  return <Shell store={store} snaps={snaps} signOut={signOut} />
+  return <Shell store={store} snaps={snaps} me={user} signOut={signOut} />
 }
 const device = supabase ? null : new Store(CACHE + 'device')
 const deviceSnaps = device && new Snaps(null, x => device.put('photos', x))
 if (device) { void device.open(seed as Backup | null); void deviceSnaps!.open() }
-createRoot(document.getElementById('root')!).render(device ? <Shell store={device} snaps={deviceSnaps!} /> : <Shared />)
+createRoot(document.getElementById('root')!).render(device ? <Shell store={device} snaps={deviceSnaps!} me="device" /> : <Shared />)
 if ('serviceWorker' in navigator && import.meta.env.PROD && location.protocol === 'https:' && import.meta.env.MODE !== 'standalone') void navigator.serviceWorker.register('./sw.js')

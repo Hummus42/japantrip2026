@@ -66,6 +66,11 @@ describe('store', () => {
     f.ctl.down = false; await again.refresh()
     expect(again.pending).toHaveLength(0); expect(f.rows.get('activitiesa2')!.data!.notes).toBe('offline edit'); expect(f.rows.get('shoppings1')!.data).toBeNull(); again.close()
   })
+  it('never lets an old echo or a slow refresh undo a battle move', async () => {
+    let late: (v: Op[]) => void = () => {}, echo: (o: Op) => void = () => {}; const half = (n: number) => ({ id: 'g:me', acts: Array(n).fill(0) }) as any
+    const s = new Store('g', { pull: only => (only ? new Promise(ok => { late = ok }) : Promise.resolve([])), push: async () => {}, subscribe: f => { echo = f; return () => {} } }, mem()); await s.open(); s.put('games', half(1))
+    await new Promise(r => setTimeout(r)); const slow = s.catchUp('games'); await new Promise(r => setTimeout(r)); s.put('games', half(2)); await new Promise(r => setTimeout(r)); late([{ coll: 'games', id: 'g:me', data: half(1) }]); await slow; echo({ coll: 'games', id: 'g:me', data: half(1) }); expect((s.data.games['g:me'] as any).acts).toHaveLength(2)
+  })
   it('never drops photos when a backup is imported', async () => {
     const s = new Store('k', null, mem()); await s.open(sample as any); s.put('photos', { id: 'p1', date: '2030-02-02' }); s.replaceAll(data); expect(s.data.photos.p1).toBeTruthy(); expect(Object.keys(s.data.activities)).toHaveLength(5)
   })

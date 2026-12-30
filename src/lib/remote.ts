@@ -10,10 +10,11 @@ const PAGE = 1000
 export function supabaseRemote(db: SupabaseClient, tripId: string): Remote {
   const toOp = (r: any): Op => ({ coll: r.collection as Coll, id: r.id, data: r.deleted ? null : r.data })
   return {
-    async pull() {
+    async pull(only) {
       const out: Op[] = []
       for (let from = 0; ; from += PAGE) {
-        const { data, error } = await db.from('items').select('collection,id,data,deleted').eq('trip_id', tripId).order('collection').order('id').range(from, from + PAGE - 1)
+        const all = db.from('items').select('collection,id,data,deleted').eq('trip_id', tripId)
+        const { data, error } = await (only ? all.eq('collection', only) : all).order('collection').order('id').range(from, from + PAGE - 1)
         if (error) throw error
         out.push(...data.map(toOp))
         if (data.length < PAGE) return out

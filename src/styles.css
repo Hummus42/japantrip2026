@@ -58,3 +58,9 @@
 .mon-found { transform: translateY(var(--stand)); }
 .mon-hop { animation: hop .7s ease-out; }
 @keyframes hop { 0% { transform: translateY(var(--peek)); } 35% { transform: translateY(calc(var(--stand) - 10px)); } 60% { transform: translateY(var(--stand)); } 80% { transform: translateY(calc(var(--stand) - 4px)); } 100% { transform: translateY(var(--stand)); } }
+/* Pokémon battle */
+.hurt { animation: hurt .5s ease-in-out; }
+.lunge { animation: lunge .45s ease-out; }
+.lunge-back { animation: lunge .45s ease-out; --way: -1; }
+@keyframes hurt { 20%, 60% { transform: translateX(-7px); opacity: .35; } 40%, 80% { transform: translateX(7px); opacity: 1; } }
+@keyframes lunge { 45% { transform: translate(calc(var(--way, 1) * 20px), calc(var(--way, 1) * -10px)); } }

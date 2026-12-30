@@ -1,4 +1,4 @@
-export const COLLECTIONS = ['settings', 'days', 'activities', 'reservations', 'shopping', 'expenses', 'places', 'checks', 'food', 'notes', 'photos'] as const
+export const COLLECTIONS = ['settings', 'days', 'activities', 'reservations', 'shopping', 'expenses', 'places', 'checks', 'food', 'notes', 'photos', 'games'] as const
 export type Coll = (typeof COLLECTIONS)[number]
 export type Item = { id: string; [k: string]: any }
 

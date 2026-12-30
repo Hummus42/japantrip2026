@@ -4,7 +4,7 @@ import { COLLECTIONS, type Backup, type Coll, type Item } from './types'
 export type Data = Record<Coll, Record<string, Item>>
 export type Op = { coll: Coll; id: string; data: Item | null }
 /** A shared backend. Every write is one row, so two phones editing different things never collide. */
-export interface Remote { pull(): Promise<Op[]>; push(ops: Op[]): Promise<void>; subscribe(onOp: (op: Op) => void): () => void }
+export interface Remote { pull(only?: Coll): Promise<Op[]>; push(ops: Op[]): Promise<void>; subscribe(onOp: (op: Op) => void): () => void }
 export type Sync = 'device' | 'synced' | 'saving' | 'offline' | 'error'
 
 export const emptyData = (): Data => Object.fromEntries(COLLECTIONS.map(c => [c, {}])) as Data
@@ -16,6 +16,8 @@ export function applyOps(data: Data, ops: Op[]): Data {
   for (const { coll, id, data: d } of ops) {
     if (!COLLECTIONS.includes(coll)) continue
     if (!copied.has(coll)) { next[coll] = { ...next[coll] }; copied.add(coll) }
+    // A battle only ever grows, so an echo of an earlier moment must not undo a newer move.
+    if (d && coll === 'games' && ((next.games[id] as any)?.acts?.length ?? 0) > ((d as any).acts?.length ?? 0)) continue
     if (d) next[coll][id] = d
     else delete next[coll][id]
   }
@@ -48,6 +50,7 @@ export class Store {
   private subs = new Set<() => void>()
   private snap = { data: this.data, sync: this.sync, pending: 0, storageFailed: false }
   private flushing = false
+  private edits = 0
   private stop?: () => void
   private timer?: ReturnType<typeof setTimeout>
   constructor(private cacheKey: string, private remote: Remote | null = null, private storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = localStorage) {}
@@ -84,14 +87,28 @@ export class Store {
     if (!this.remote) return
     await this.flush()
     try {
-      const rows = await this.remote.pull()
+      const before = this.edits, rows = await this.remote.pull()
+      if (before !== this.edits) return void this.refresh() // something was edited meanwhile, so this copy is already old
       this.data = applyOps(applyOps(emptyData(), rows), this.pending)
       this.persist()
       if (!this.pending.length) this.sync = 'synced'
     } catch { this.sync = navigator.onLine === false ? 'offline' : 'error' }
     this.emit()
   }
+  /** A light refresh of one kind of item, for when the live connection may have missed something. */
+  async catchUp(coll: Coll) {
+    if (!this.remote) return
+    await this.flush()
+    try {
+      const before = this.edits, rows = await this.remote.pull(coll)
+      if (before !== this.edits || this.pending.length) return
+      const next = applyOps(this.data, rows)
+      if (JSON.stringify(next[coll]) !== JSON.stringify(this.data[coll])) { this.data = next; this.persist(); this.emit() }
+      if (this.sync !== 'synced') { this.sync = 'synced'; this.emit() }
+    } catch { this.sync = navigator.onLine === false ? 'offline' : 'error'; this.emit() }
+  }
   commit(ops: Op[]) {
+    this.edits++
     this.data = applyOps(this.data, ops)
     if (this.remote) {
       const latest = new Map(this.pending.map(o => [key(o), o]))
@@ -109,7 +126,7 @@ export class Store {
     const ops: Op[] = []
     for (const c of COLLECTIONS) {
       // A backup holds no picture files, so importing one never removes photos.
-      if (c !== 'photos') for (const id of Object.keys(this.data[c])) if (!next[c][id]) ops.push({ coll: c, id, data: null })
+      if (c !== 'photos' && c !== 'games') for (const id of Object.keys(this.data[c])) if (!next[c][id]) ops.push({ coll: c, id, data: null })
       for (const [id, d] of Object.entries(next[c])) ops.push({ coll: c, id, data: d })
     }
     this.commit(ops)
