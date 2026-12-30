@@ -23,6 +23,8 @@ export const TYPES = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fi
 export const TYPE_COLOR: Record<string, string> = { Normal: '#6b675c', Fire: '#b5451b', Water: '#2d64a8', Electric: '#80640a', Grass: '#3b7431', Ice: '#2b7480', Fighting: '#96302a', Poison: '#7c3c86', Ground: '#85612a', Flying: '#5a62a6', Psychic: '#b53561', Bug: '#667214', Rock: '#75682e', Ghost: '#5b4a80', Dragon: '#5038b4', Dark: '#4f4038', Steel: '#5b6472', Fairy: '#a8477c', '???': '#6b675c' }
 const byNum = new Map<number, string>(); for (const s of dex.species.all()) if (s.num > 0 && !s.forme && !byNum.has(s.num)) byNum.set(s.num, s.id)
 export const speciesOf = (num: number) => dex.species.get(byNum.get(num))
+/** The simulator files every Hidden Power under one id, which would lose its type. */
+export const moveKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '')
 export const moveOf = (id: string) => dex.moves.get(id)
 const clean = (s: string) => s.replace(/[|,\n]/g, '').trim() || 'Trainer'
 /** A typed Hidden Power keeps its listed type even with perfect IVs. */
@@ -42,14 +44,14 @@ const QUIET = new Set(['', 't:', 'gametype', 'player', 'gen', 'tier', 'rule', 'r
 function parse(line: string) { const args: string[] = [], kw: Record<string, string | true> = {}; for (const x of line.split('|').slice(1)) { const m = args.length ? /^\[([a-z]+)\]\s?(.*)$/i.exec(x) : null; if (m) kw[m[1]] = m[2] || true; else args.push(x) } return { args, kw } }
 
 /** Turns the simulator's log into lines to show, as seen from one side. */
-function tell(battle: Battle, view: Side): Beat[] {
-  const words = new LogFormatter(IDS[view]), beats: Beat[] = [], sizes = battle.sides.map(s => s.pokemon.length)
+function tell(log: { lines: string[]; sizes: number[] }, view: Side): Beat[] {
+  const words = new LogFormatter(IDS[view]), beats: Beat[] = [], { lines, sizes } = log
   let scene: [Half, Half] = [0, 1].map(i => ({ on: null, left: sizes[i], size: sizes[i], field: [] })) as never, weather = '', turn = 0
   const side = (ident = ''): Side => (ident.startsWith('p2') ? 1 : 0), copy = () => structuredClone(scene)
   const hp = (m: Mon, cond: string) => { const [n, status = ''] = cond.split(' '), [a, b] = n.split('/'); m.hp = Number(a); if (b) m.max = Number(b); m.status = status === 'fnt' ? '' : status }
-  for (let i = 0; i < battle.log.length; i++) {
-    let line = battle.log[i]
-    if (line.startsWith('|split|')) { line = battle.log[i + 1]; i += 2 } // the exact line, then the public one
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i]
+    if (line.startsWith('|split|')) { line = lines[i + 1]; i += 2 } // the exact line, then the public one
     const { args, kw } = parse(line), [cmd, who, a, b] = args, s = side(who), half = scene[s], on = half?.on
     if (!cmd || QUIET.has(cmd)) continue
     if (cmd === 'turn') { turn = Number(who); continue }
@@ -94,12 +96,12 @@ function ask(battle: Battle, s: Side): Ask | null {
   const mine = side.active[0]
   return {
     forced: !!q.forceSwitch, stuck: !!q.active?.[0]?.trapped, item: mine?.item ? dex.items.get(mine.item).name : 'None', ability: mine ? dex.abilities.get(mine.ability).name : '',
-    moves: (q.active?.[0]?.moves ?? []).map((m: any, i: number) => { const d = dex.moves.get(m.id); return { n: i + 1, name: m.move, type: d.id === 'judgment' && mine ? mine.types[0] : d.type, pp: m.pp ?? 1, max: m.maxpp ?? 1, off: !!m.disabled || m.pp === 0, power: d.basePower, accuracy: d.accuracy, category: d.category, about: d.shortDesc } }),
+    moves: (q.active?.[0]?.moves ?? []).map((m: any, i: number) => { const hidden = m.id === 'hiddenpower' && mine ? mine.hpType : '', d = dex.moves.get(m.id + hidden.toLowerCase()); return { n: i + 1, name: d.id === 'hiddenpower' ? d.name : m.move, type: d.id === 'judgment' && mine ? mine.types[0] : d.type, pp: m.pp ?? 1, max: m.maxpp ?? 1, off: !!m.disabled || m.pp === 0, power: d.basePower, accuracy: d.accuracy, category: d.category, about: d.shortDesc } }),
     bench: side.pokemon.map((p, i) => ({ n: i + 1, num: p.species.num, name: p.species.baseSpecies, shiny: !!p.set.shiny, hp: p.hp, max: p.maxhp, status: p.status, active: p.isActive })),
   }
 }
 export function play(seed: number, teams: [Fighter[], Fighter[]], acts: [string[], string[]], names: [string, string], view: Side = 0, quit: [boolean, boolean] = [false, false]): Match {
-  const team = (t: Fighter[]) => t.map(f => ({ name: speciesOf(f.num).name, species: speciesOf(f.num).name, moves: f.moves, item: f.item, ability: f.ability, nature: f.nature, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0, ...f.evs }, ivs: PERFECT, level: LEVEL, shiny: f.shiny, gender: '' }))
+  const team = (t: Fighter[]) => t.map(f => ({ name: speciesOf(f.num).name, species: speciesOf(f.num).name, moves: [...f.moves], item: f.item, ability: f.ability, nature: f.nature, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0, ...f.evs }, ivs: PERFECT, level: LEVEL, shiny: f.shiny, gender: '' }))
   const calls = names.map(clean) as [string, string]; if (calls[0] === calls[1]) calls[1] += ' 2'
   const battle = new Battle({ formatid: RULES as never, seed: seedOf(seed) as never, p1: { name: calls[0], team: team(teams[0]) }, p2: { name: calls[1], team: team(teams[1]) } })
   const used: [number, number] = [0, 0], open = (s: Side) => { const q = battle.sides[s].activeRequest as any; return !battle.ended && !!q && !q.wait && !battle.sides[s].isChoiceDone() }
@@ -109,8 +111,12 @@ export function play(seed: number, teams: [Fighter[], Fighter[]], acts: [string[
     // A choice that the rules refuse never stops the match: the simulator picks the first one that works.
     for (const s of turn) { const a = acts[s][used[s]++]; if (!battle.choose(IDS[s], a)) battle.choose(IDS[s], 'default') }
   }
-  const need: [boolean, boolean] = [open(0), open(1)], beats = tell(battle, view), asks: Match['ask'] = [ask(battle, 0), ask(battle, 1)]
+  const need: [boolean, boolean] = [open(0), open(1)], asks: Match['ask'] = [ask(battle, 0), ask(battle, 1)]
+  let left = '', story: Beat[] | undefined
+  // Told only when shown, since the computer's side looks ahead many times without needing the words.
+  const beats = () => { if (!story) { story = tell(log, view); if (left) story.push({ ...story.at(-1)!, text: left, hit: undefined, act: undefined }) } return story }
   let winner: Match['winner'] = battle.ended ? (battle.winner === calls[0] ? 0 : battle.winner === calls[1] ? 1 : 'draw') : null
-  if (winner == null && (quit[0] || quit[1])) { const out: Side = quit[0] ? 0 : 1; winner = (1 - out) as Side; need[0] = need[1] = false; beats.push({ ...beats.at(-1)!, text: `${calls[out]} left the battle.`, hit: undefined, act: undefined }) }
-  return { beats, need, used, winner, ask: asks, battle, check: (s, act) => (battle.choose(IDS[s], act) ? null : battle.sides[s].choice.error.replace(/^\[[^\]]*\] /, '').replace(/^Can't \w+: /, '') || 'That is not possible right now.') }
+  if (winner == null && (quit[0] || quit[1])) { const out: Side = quit[0] ? 0 : 1; winner = (1 - out) as Side; need[0] = need[1] = false; left = `${calls[out]} left the battle.` }
+  const log = { lines: [...battle.log], sizes: battle.sides.map(s => s.pokemon.length) }
+  return { get beats() { return beats() }, need, used, winner, ask: asks, battle, check: (s, act) => (battle.choose(IDS[s], act) ? null : battle.sides[s].choice.error.replace(/^\[[^\]]*\] /, '').replace(/^Can't \w+: /, '') || 'That is not possible right now.') }
 }

@@ -1,5 +1,5 @@
 import index from '../data/battle-index.json'
-import { dex, speciesOf } from './battle'
+import { moveKey, speciesOf } from './battle'
 import type { Fighter } from './games'
 import { SET_GENS, setUrl } from './set-source'
 
@@ -25,6 +25,6 @@ export function setsFor(num: number): Choice[] {
     if (!Array.isArray(p)) return [{ ...p, moves: p.moves, from: 'Made for this game' }]
     const [gen, tier, name, m, item, ability] = p, s = sheets?.[gen]?.[speciesOf(num).name]?.[tier]?.[name]
     if (!s) return []
-    return [{ name, from: `Smogon ${TIER[tier] ?? tier.toUpperCase()}${gen === 4 ? '' : `, gen ${gen}`}`, moves: s.moves.map((x: unknown, i: number) => dex.moves.get(pick(x, Number(m[i]))).id), item: pick(s.item, item) ?? '', ability: pick(s.ability, ability), nature: list(s.nature)[0] ?? 'Hardy', evs: list(s.evs)[0] ?? { hp: 252, atk: 252, spa: 4 } }]
+    return [{ name, from: `Smogon ${TIER[tier] ?? tier.toUpperCase()}${gen === 4 ? '' : `, gen ${gen}`}`, moves: s.moves.map((x: unknown, i: number) => moveKey(pick(x, Number(m[i])))), item: pick(s.item, item) ?? '', ability: pick(s.ability, ability), nature: list(s.nature)[0] ?? 'Hardy', evs: list(s.evs)[0] ?? { hp: 252, atk: 252, spa: 4 } }]
   })
 }

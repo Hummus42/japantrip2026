@@ -69,3 +69,16 @@ test('two phones play a whole battle, through a tunnel, and agree on the winner'
   await expect.poll(() => [...b.rows.values()].filter(r => r.collection === 'games').map(r => r.data.result).sort()).toEqual(['lost', 'won'])
   await p.getByRole('button', { name: 'Back to the lobby' }).click(); await expect(p.getByText(/Your record: (1 won, 0 lost|0 won, 1 lost)/)).toBeVisible(); await one.close(); await two.close()
 })
+test('a badge won with no signal survives a reload, then reaches the other devices', async ({ browser }) => {
+  test.setTimeout(60000)
+  const b = backend(), ctx = await Promise.all([0, 1, 2].map(() => browser.newContext())); for (const [i, c] of ctx.entries()) { await c.routeWebSocket(/supabase/, () => {}); await stubSets(c); await b.attach(c, 'phone' + i) }
+  const p = await signIn(ctx[0]); await expect(p.getByRole('heading', { name: 'Stamp book' })).toBeVisible(); await p.goto(URL_ + '/#/gyms'); await expect(p.getByText('0 of 32 badges')).toBeVisible(); await expect(p.getByRole('button', { name: 'Misty, Gym Leader, locked' })).toBeDisabled(); b.ctl.itemsDown = 'phone0'
+  await p.getByRole('button', { name: /^Brock/ }).click(); await p.getByRole('button', { name: 'Choose your team' }).click(); await pick(p, 'Kyogre'); await pick(p, 'Suicune'); await p.getByRole('button', { name: 'Battle Brock' }).click()
+  const turn = () => p.evaluate(async () => { const box = () => document.querySelector('section[aria-label=Battle]'); for (let i = 0; i < 80; i++) { const more = box()?.querySelector('span.text-beni[aria-hidden]')?.parentElement; if (!more) break; more.click(); await new Promise(r => setTimeout(r)) } (box()?.querySelector('ul button:enabled') as HTMLElement | null)?.click() })
+  await turn(); await p.getByRole('button', { name: 'Save and leave' }).click(); await p.reload(); await expect(p.getByText('Your battle with Brock is waiting')).toBeVisible(); await p.getByRole('button', { name: 'Continue' }).click()
+  for (let i = 0; i < 60 && !(await p.getByText('You earned the Boulder Badge!').isVisible()); i++) { await turn(); await p.waitForTimeout(30) } await expect(p.getByText('You earned the Boulder Badge!')).toBeVisible()
+  expect([...b.rows.keys()].some(k => k.startsWith('quest'))).toBe(false); await p.reload(); await expect(p.getByText('1 of 32 badges')).toBeVisible(); await expect(p.getByRole('button', { name: 'Misty, Gym Leader, ready to battle' })).toBeEnabled()
+  b.ctl.itemsDown = ''; await p.evaluate(() => dispatchEvent(new Event('online'))); await expect.poll(() => [...b.rows.keys()].filter(k => k.includes(':win:'))).toEqual(['questu1:win:kanto-0'])
+  const own = await signIn(ctx[1]), partner = await signIn(ctx[2], 'right', 'second@example.com'); for (const x of [own, partner]) { await expect(x.getByRole('heading', { name: 'Stamp book' })).toBeVisible(); await x.goto(URL_ + '/#/gyms') }
+  await expect(own.getByText('1 of 32 badges')).toBeVisible(); await expect(partner.getByText('0 of 32 badges, 0 of 4 regions. Your')).toBeVisible(); await expect(partner.getByText('Your travel partner: 1 of 32 badges')).toBeVisible(); for (const c of ctx) await c.close()
+})

@@ -29,7 +29,8 @@ const CACHE = 'winter-escape:v1:', TRIP = 'winter-escape:trip', LAST = 'winter-e
 const route = () => location.hash.replace(/^#\/?/, '').split('/')
 // The battle simulator is large, so it loads only when that page opens. The offline worker still keeps a copy.
 const Battle = lazy(() => import('./components/Battle'))
-const TABS = [['', 'Today'], ['days', 'Days'], ['map', 'Map'], ['bookings', 'Bookings'], ['shop', 'Shopping']], MORE = [['photos', 'Our photos'], ['battle', 'Pokémon battle'], ['hotels', 'Hotels'], ['budget', 'Budget'], ['lists', 'Checklists'], ['food', 'Food and notes'], ['search', 'Search'], ['print', 'Print view'], ['backup', 'Backup and settings']]
+const Gyms = lazy(() => import('./components/Gyms'))
+const TABS = [['', 'Today'], ['days', 'Days'], ['map', 'Map'], ['bookings', 'Bookings'], ['shop', 'Shopping']], MORE = [['photos', 'Our photos'], ['battle', 'Pokémon battle'], ['gyms', 'Gym challenge'], ['hotels', 'Hotels'], ['budget', 'Budget'], ['lists', 'Checklists'], ['food', 'Food and notes'], ['search', 'Search'], ['print', 'Print view'], ['backup', 'Backup and settings']]
 const SYNC = { device: 'This device only', synced: 'Synced', saving: 'Saving', offline: 'Offline, will sync later', error: 'Could not sync, retrying' }
 
 function Shell({ store, snaps, me, signOut }: { store: Store; snaps: Snaps; me: string; signOut?: () => void }) {
@@ -50,7 +51,7 @@ function Shell({ store, snaps, me, signOut }: { store: Store; snaps: Snaps; me: 
   if (!settings || !days.length) return <Welcome store={store} loading={!!signOut && sync === 'device'} failed={sync === 'error' || sync === 'offline'} signOut={signOut} />
   const ctx: Ctx = { store, data, settings, days, now, route: r, sync, pending, storageFailed, signOut, me, snaps, say, edit: (coll, item, isNew = false) => setEd({ coll, item, isNew }), ask: (text, action, run) => setQ({ text, action, run }) }
   const page = r[0], active = page === 'day' ? 'days' : page
-  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage />, dex: <Dex />, battle: <Suspense fallback={<p role="status" className="p-8">Loading the battle…</p>}><Battle /></Suspense>, photos: <AlbumPage /> }[page] ?? <Home />
+  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage />, dex: <Dex />, gyms: <Suspense fallback={<p role="status" className="p-8">Loading the gyms…</p>}><Gyms /></Suspense>, battle: <Suspense fallback={<p role="status" className="p-8">Loading the battle…</p>}><Battle /></Suspense>, photos: <AlbumPage /> }[page] ?? <Home />
   return (
     <AppCtx.Provider value={ctx}>
       <header className="noprint sticky top-0 z-30 border-b border-line bg-paper pt-[env(safe-area-inset-top)]"><div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8"><a href="#/" className="flex items-center gap-2.5 font-display text-lg font-semibold"><i aria-hidden className="size-4 rounded-full bg-beni" />{settings.heading}</a>

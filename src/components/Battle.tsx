@@ -5,7 +5,7 @@ import { BATTLE_VERSION, challenge, lastName, lastTeam, myGame, newHalf, rivalOf
 import { shinies } from '../lib/hidden'
 import { useOffline } from '../lib/offline'
 import { LAST, loadSets, NUMS, ready, setsFor, type Choice } from '../lib/sets'
-import { forgetLocalBattle, LOCAL } from './ChallengeBar'
+import { LOCAL } from './ChallengeBar'
 import { MonImage } from './Hidden'
 import { Dialog, Empty, Title } from './ui'
 
@@ -13,6 +13,7 @@ const Type = ({ t }: { t: string }) => <span className="rounded-sm px-1.5 text-[
 type Local = { v: number; seed: number; teams: [Fighter[], Fighter[]]; names: [string, string]; acts: [string[], string[]] }
 const loadLocal = (): Local | null => { try { const g = JSON.parse(localStorage.getItem(LOCAL) ?? 'null'); return g?.v === BATTLE_VERSION ? g : null } catch { return null } }
 const saveLocal = (g: Local) => { try { localStorage.setItem(LOCAL, JSON.stringify(g)) } catch { /* the match still works, it just will not survive a reload */ } }
+const forgetLocalBattle = () => { try { localStorage.removeItem(LOCAL) } catch { /* storage blocked */ } }
 const newSeed = () => Math.floor(Math.random() * 2 ** 31), nameOf = (num: number) => speciesOf(num).name
 const genOf = (n: number) => (n <= 151 ? 1 : n <= 251 ? 2 : n <= 386 ? 3 : n <= LAST ? 4 : 5)
 const EV: Record<string, string> = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' }, STATUS: Record<string, string> = { brn: 'Burned', par: 'Paralyzed', slp: 'Asleep', frz: 'Frozen', psn: 'Poisoned', tox: 'Badly poisoned' }
@@ -28,7 +29,7 @@ function SetCard({ num, c, onUse }: { num: number; c: Choice; onUse: () => void 
       <dl className="num mt-2 grid grid-cols-6 text-center text-[13px]">{statsOf({ num, nature: c.nature, evs: c.evs }).map((v, i) => <div key={i}><dt className="text-ink/70">{Object.values(EV)[i]}</dt><dd className="font-medium">{v}</dd></div>)}</dl></li>
   )
 }
-function Picker({ size, title, action, last, onPick, onBack }: { size: number; title: string; action: string; last?: Fighter[]; onPick: (t: Fighter[]) => void; onBack: () => void }) {
+export function Picker({ size, title, action, last, onPick, onBack }: { size: number; title: string; action: string; last?: Fighter[]; onPick: (t: Fighter[]) => void; onBack: () => void }) {
   const { data } = useApp(), [team, setTeam] = useState<Fighter[]>([]), [q, setQ] = useState(''), [type, setType] = useState(''), [gen, setGen] = useState(''), [open, setOpen] = useState<number | null>(null), [plain, setPlain] = useState(false), [ok, setOk] = useState(ready()), [bad, setBad] = useState(false)
   const shiny = useMemo(() => shinies(data.settings), [data.settings])
   const fetchSets = () => { setBad(false); loadSets().then(() => setOk(true), () => setBad(true)) }
@@ -43,7 +44,7 @@ function Picker({ size, title, action, last, onPick, onBack }: { size: number; t
       <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4"><input className="field col-span-2" type="search" placeholder="Search by name or number" aria-label="Search Pokémon" value={q} onChange={e => setQ(e.target.value)} />
         <select className="field" aria-label="Type" value={type} onChange={e => setType(e.target.value)}><option value="">Any type</option>{TYPES.map(t => <option key={t}>{t}</option>)}</select>
         <select className="field" aria-label="Generation" value={gen} onChange={e => setGen(e.target.value)}><option value="">All generations</option>{[1, 2, 3, 4].map(g => <option key={g} value={g}>Generation {g}</option>)}<option value="shiny">Shinies we found</option></select></div>
-      <div className="mb-3 flex flex-wrap gap-x-5"><button className="link" onClick={lucky} disabled={team.length >= size}>Fill with random picks</button>{last?.length === size && !team.length && <button className="link" onClick={() => setTeam(last.map(f => ({ ...f, shiny: f.shiny && shiny.has(f.num) })))}>Use my last team</button>}</div>
+      <div className="mb-3 flex flex-wrap gap-x-5"><button className="link" onClick={lucky} disabled={team.length >= size}>Fill with random picks</button>{!!last?.length && !team.length && <button className="link" onClick={() => setTeam(last.slice(0, size).map(f => ({ ...f, shiny: f.shiny && shiny.has(f.num) })))}>Use my last team</button>}</div>
       {!shown.length && <Empty>No Pokémon match. Clear a filter to see more.</Empty>}
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">{shown.map(n => { const on = team.some(f => f.num === n); return (
         <li key={n} className="[content-visibility:auto] [contain-intrinsic-size:auto_150px]"><button type="button" aria-pressed={on} disabled={on || team.length >= size} onClick={() => setOpen(n)} className={`sheet relative flex h-full w-full flex-col items-center px-1 pb-2 text-center ${on ? 'ring-2 ring-beni' : 'disabled:opacity-55'}`}>
@@ -68,7 +69,7 @@ function Plate({ f, half, name, exact }: { f: Mon; half: Scene; name: string; ex
   )
 }
 /** Shows a match from one side. New events play one line at a time; a tap moves on faster. */
-function Arena({ seed, teams, names, acts, quit, view, asking, onAct, waiting, cover, onOver, onLeave, again }: { seed: number; teams: [Fighter[], Fighter[]]; names: [string, string]; acts: [string[], string[]]; quit?: [boolean, boolean]; view: Side; asking: boolean; onAct: (a: string) => void; waiting?: string; cover?: React.ReactNode; onOver?: (w: Side | 'draw') => void; onLeave: () => void; again: () => void }) {
+export function Arena({ seed, teams, names, acts, quit, view, asking, onAct, waiting, cover, onOver, onLeave, again, art, end, pause }: { seed: number; teams: [Fighter[], Fighter[]]; names: [string, string]; acts: [string[], string[]]; quit?: [boolean, boolean]; view: Side; asking: boolean; onAct: (a: string) => void; waiting?: string; cover?: React.ReactNode; onOver?: (w: Side | 'draw') => void; onLeave: () => void; again?: () => void; /** The opponent's portrait, for trainers. */ art?: string; /** Replaces the usual ending. */ end?: React.ReactNode; /** Leaving only pauses the match. */ pause?: boolean }) {
   const { ask, say } = useApp(), key = JSON.stringify([acts, quit, view])
   const g = useMemo(() => play(seed, teams, acts, names, view, quit), [seed, key]) // eslint-disable-line
   const [at, setAt] = useState(() => (acts[0].length + acts[1].length ? g.beats.length - 1 : 0)), [swap, setSwap] = useState(false)
@@ -78,6 +79,9 @@ function Arena({ seed, teams, names, acts, quit, view, asking, onAct, waiting, c
   const foe = (1 - view) as Side, T = beat.scene[view], F = beat.scene[foe], over = !playing && g.winner != null, my = g.ask[view]
   const choose = (a: string) => { const no = g.check(view, a); if (no) return say(no); setSwap(false); onAct(a) }
   const fighter = (f: Mon | null, s: Side) => f && <div key={`${s}-${f.num}`} className={`transition duration-500 ${f.hp <= 0 ? 'translate-y-10 opacity-0' : ''}`}><div key={i} className={beat.hit === s ? 'hurt' : beat.act === s ? (s === view ? 'lunge' : 'lunge-back') : ''}><MonImage num={f.num} shiny={f.shiny} className={`size-32 sm:size-44 ${s === view ? '-scale-x-100' : ''}`} /></div></div>
+  const finished = over && !!end
+  useEffect(() => { scrollTo(0, 0) }, [finished])
+  if (finished) return <section aria-label="Result" className="mx-auto max-w-2xl py-4">{end}</section>
   const field = [beat.weather, T.field.length ? `Your side: ${T.field.join(', ')}` : '', F.field.length ? `Their side: ${F.field.join(', ')}` : ''].filter(Boolean).join('. ')
   return (
     <section aria-label="Battle" className="mx-auto max-w-2xl">
@@ -85,7 +89,7 @@ function Arena({ seed, teams, names, acts, quit, view, asking, onAct, waiting, c
         <svg aria-hidden viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full"><circle cx="318" cy="62" r="26" fill="#a63429" opacity=".85" /><path d="M20 196 150 84q14-10 28 0l130 112z" fill="#8ea3a6" /><path d="M118 112l32-28q14-10 28 0l32 28-14 9-12-9-14 13-13-13-13 12-12-11z" fill="#fffaf0" /><path d="M0 186q90-26 190-4t210-10v148H0z" fill="#a9b99c" /><path d="M0 232q120-24 230-6t170-8v102H0z" fill="#93a886" /><ellipse cx="296" cy="188" rx="78" ry="15" fill="#c8cfae" /><ellipse cx="98" cy="288" rx="92" ry="19" fill="#c8cfae" /></svg>
         {beat.weather && <div aria-hidden className="absolute inset-0" style={{ background: { Rain: '#2d64a840', Sun: '#e0a02a38', Sandstorm: '#8a6a2a48', Hail: '#ffffff70' }[beat.weather] }} />}
         <div className="absolute right-[8%] top-9 sm:right-[10%]">{fighter(F.on, foe)}</div><div className="absolute bottom-3 left-[5%] sm:bottom-2">{fighter(T.on, view)}</div>
-        {F.on && <div className="absolute left-3 top-3"><Plate f={F.on} half={F} name={names[foe]} exact={false} /></div>}{T.on && <div className="absolute bottom-3 right-3"><Plate f={T.on} half={T} name={names[view]} exact /></div>}
+        {F.on && <div className="absolute left-3 top-3"><Plate f={F.on} half={F} name={names[foe]} exact={false} /></div>}{art && !F.on && <img src={art} crossOrigin="anonymous" alt="" className="absolute right-[14%] top-10 h-36 [image-rendering:pixelated]" />}{T.on && <div className="absolute bottom-3 right-3"><Plate f={T.on} half={T} name={names[view]} exact /></div>}
         {cover && !playing && !over && <div className="absolute inset-0 grid place-items-center bg-ink p-6 text-center text-paper">{cover}</div>}
       </div>
       <button type="button" onClick={() => setAt(Math.min(i + 1, last))} className="mt-3 flex min-h-16 w-full items-center justify-between gap-3 rounded border-2 border-ink bg-card px-4 py-2 text-left text-lg leading-snug"><span aria-live="polite">{beat.text}</span>{playing && <span aria-hidden className="text-beni">▼</span>}</button>
@@ -98,7 +102,7 @@ function Arena({ seed, teams, names, acts, quit, view, asking, onAct, waiting, c
               : <><ul className="grid grid-cols-2 gap-2">{my.moves.map(v => { const x = v.category === 'Status' || !F.on ? 1 : matchup(v.type, F.on.num); return <li key={v.n}><button title={v.about} className="btn h-full min-h-16 w-full flex-col items-start gap-0.5 bg-card text-left disabled:opacity-50" style={{ borderLeft: `6px solid ${TYPE_COLOR[v.type]}` }} disabled={v.off} onClick={() => choose(`move ${v.n}`)}><span className="flex w-full justify-between gap-1 leading-tight"><span>{v.name}</span><span className="num text-[13px] font-normal">{v.pp}</span></span><span className="text-[13px] font-normal leading-tight">{v.type}. {x === 0 ? 'No effect' : x > 1 ? 'Super effective' : x < 1 ? 'Not very effective' : v.category === 'Status' ? 'Status' : v.power ? `Power ${v.power}` : 'Damage varies'}</span></button></li> })}</ul>
                 <div className="mt-2 flex items-center gap-3">{my.bench.some(b => !b.active && b.hp > 0) && <button className="btn flex-1 disabled:opacity-50" disabled={my.stuck} onClick={() => setSwap(true)}>{my.stuck ? 'Trapped, can’t switch' : 'Switch Pokémon'}</button>}<p className="flex-1 text-sm leading-tight">{my.ability}<br />{my.item === 'None' ? 'No item' : my.item}</p></div></>}
           </div>}
-      <button className="link mt-3 text-sm" onClick={() => (over ? onLeave() : ask('Leave this battle? It will end the match.', 'Leave battle', onLeave))}>{over ? 'Back to the lobby' : 'Leave battle'}</button>
+      <button className="link mt-3 text-sm" onClick={() => (over || pause ? onLeave() : ask('Leave this battle? It will end the match.', 'Leave battle', onLeave))}>{over ? 'Back to the lobby' : pause ? 'Save and leave' : 'Leave battle'}</button>
     </section>
   )
 }
@@ -147,6 +151,7 @@ export default function Battle() {
         {dare ? <div className="mt-4 border-t border-line pt-4"><p className="mb-2 text-lg font-medium">{dare.name} challenges you!</p><p className="mb-2">Teams of {dare.size}.</p><button className="btn btn-main w-full" onClick={() => setStep('join')}>Accept the challenge</button></div> : <button className="btn btn-main mt-4 w-full" onClick={() => setStep('host')}>Challenge the other phone</button>}
         {tally.won + tally.lost > 0 && <p className="num mt-3">Your record: {tally.won} won, {tally.lost} lost</p>}</section>}
       <section className="sheet p-5"><h2 className="text-2xl">One phone</h2><p className="mb-4 mt-1">Pass it back and forth. Works with no signal at all.</p><div className="grid grid-cols-2 gap-3"><label><span className="text-sm">First player</span><input className="field mt-1" maxLength={12} value={name} onChange={e => setName(e.target.value)} /></label><label><span className="text-sm">Second player</span><input className="field mt-1" maxLength={12} value={name2} onChange={e => setName2(e.target.value)} /></label></div><button className="btn mt-4 w-full" onClick={() => setStep('one')}>Play on this phone</button></section>
+      <a href="#/gyms" className="sheet flex flex-wrap items-center justify-between gap-3 p-5 md:col-span-2"><span><span className="block font-display text-2xl font-semibold">Gym challenge</span>Play alone against the gym leaders and champions of four regions.</span><span className="link">Open</span></a>
       <div className="space-y-2 md:col-span-2"><p><a className="link" href="#/dex">Shinies unlocked: {unlocked}</a>. Each hidden Pokémon you find in the app unlocks its shiny.</p>
         {saved.total > 0 && <p role="status">{saved.done >= saved.total ? 'Saved on this phone for playing with no signal.' : saved.running ? `Saving for no signal: ${saved.done} of ${saved.total}. Keep this open for a moment.` : `Partly saved for no signal: ${saved.done} of ${saved.total}. Reopen the site with a connection to finish.`}</p>}
         <p className="text-sm text-ink/75">Generation 4 rules at level 100 with perfect IVs, run by the open-source Pokémon Showdown simulator. Sets are © Smogon and its contributors, read from the pkmn collection. Sprites from PokéAPI. Pokémon is © Nintendo, Creatures and GAME FREAK. A private fan extra for {settings.heading}, not an official product.</p></div>

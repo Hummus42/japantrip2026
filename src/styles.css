@@ -64,3 +64,5 @@
 .lunge-back { animation: lunge .45s ease-out; --way: -1; }
 @keyframes hurt { 20%, 60% { transform: translateX(-7px); opacity: .35; } 40%, 80% { transform: translateX(7px); opacity: 1; } }
 @keyframes lunge { 45% { transform: translate(calc(var(--way, 1) * 20px), calc(var(--way, 1) * -10px)); } }
+.award { animation: award .9s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes award { 0% { transform: scale(0) rotate(-160deg); } 100% { transform: none; } }

@@ -126,7 +126,7 @@ export class Store {
     const ops: Op[] = []
     for (const c of COLLECTIONS) {
       // A backup holds no picture files, so importing one never removes photos.
-      if (c !== 'photos' && c !== 'games') for (const id of Object.keys(this.data[c])) if (!next[c][id]) ops.push({ coll: c, id, data: null })
+      if (c !== 'photos' && c !== 'games' && c !== 'quest') for (const id of Object.keys(this.data[c])) if (!next[c][id]) ops.push({ coll: c, id, data: null })
       for (const [id, d] of Object.entries(next[c])) ops.push({ coll: c, id, data: d })
     }
     this.commit(ops)

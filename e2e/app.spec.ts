@@ -53,7 +53,7 @@ test('export and import give back the same trip', async ({ page }) => {
 })
 test('every page fits the screen and has no errors', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); await open(page)
-  for (const w of [undefined, 360]) { if (w) await page.setViewportSize({ width: w, height: 740 }); for (const h of ['', 'days', 'day/2', 'bookings', 'hotels', 'shop', 'map', 'budget', 'lists', 'food', 'search', 'backup', 'print', 'dex', 'photos', 'battle']) { await page.goto('/#/' + h); await expect(page.locator('main, h1').first()).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), h).toBeLessThanOrEqual(0) } }
+  for (const w of [undefined, 360]) { if (w) await page.setViewportSize({ width: w, height: 740 }); for (const h of ['', 'days', 'day/2', 'bookings', 'hotels', 'shop', 'map', 'budget', 'lists', 'food', 'search', 'backup', 'print', 'dex', 'photos', 'battle', 'gyms']) { await page.goto('/#/' + h); await expect(page.locator('main, h1').first()).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), h).toBeLessThanOrEqual(0) } }
   expect(errors).toEqual([])
 })
 test('reloads with no connection', async ({ page, context }) => {

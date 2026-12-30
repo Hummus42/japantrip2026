@@ -91,6 +91,7 @@ Forty Pokémon are hidden around the app. Who hides where is in `src/lib/hidden.
 Every Pokémon from generations 1 to 4, on two phones or by passing one back and forth. Battles run on Pokémon Showdown's simulator (`@pkmn/sim`, MIT) with generation 4 rules at level 100. Finding a hidden Pokémon unlocks its shiny.
 
 - `src/lib/battle.ts` runs a match. Each phone saves only its own choices, and both work out the same match from them, so a move made without signal can arrive later. Raise `BATTLE_VERSION` in `src/lib/games.ts` whenever the rules or the simulator change.
+- The gym challenge is in `src/components/Gyms.tsx`: rosters in `src/lib/leagues.ts`, the computer's choices in `src/lib/rival.ts`, and progress in `src/lib/quest.ts`, where every win is its own row so offline wins always add up. Trainer art loads from Smogon's sprite collection and badges from PokéAPI.
 - Smogon's sets are copyrighted by Smogon and its contributors, so they are not stored here. `src/data/battle-index.json` only points to them, and phones read them from the public [pkmn/smogon](https://github.com/pkmn/smogon) collection at a fixed version. `node scripts/make-battle-index.mjs <commit>` rebuilds it, along with the few sets made for this game.
 
 ## Credits

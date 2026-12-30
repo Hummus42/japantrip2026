@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { MONS, spriteFor, spriteUrl } from './hidden'
+import { questArt } from './leagues'
 import { setUrl, SET_GENS } from './set-source'
 
 /** Fetches every sprite and set once, so the offline worker keeps a copy and battles work in tunnels and on planes. */
@@ -9,7 +10,7 @@ const subs = new Set<() => void>(), set = (s: Partial<typeof state>) => { state 
 export const useOffline = () => useSyncExternalStore(f => (subs.add(f), () => { subs.delete(f) }), () => state)
 export async function saveForOffline(shiny: Iterable<number>) {
   if (state.running || !navigator.serviceWorker?.controller) return
-  const urls = [...new Set([...SET_GENS.map(setUrl), ...MONS.map(spriteUrl), ...[...shiny].map(n => spriteFor(n, true)), ...Array.from({ length: LAST }, (_, i) => spriteFor(i + 1, false))])]
+  const urls = [...new Set([...SET_GENS.map(setUrl), ...questArt, ...MONS.map(spriteUrl), ...[...shiny].map(n => spriteFor(n, true)), ...Array.from({ length: LAST }, (_, i) => spriteFor(i + 1, false))])]
   set({ running: true, total: urls.length, done: 0 })
   try {
     const have = new Set((await (await caches.open('sprites')).keys()).map(r => r.url)), todo = urls.filter(u => !have.has(u))
