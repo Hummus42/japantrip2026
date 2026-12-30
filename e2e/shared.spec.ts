@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext } from '@playwright/test'
 import sample from '../src/data/sample-trip.json' with { type: 'json' }
+import { pick, stubSets } from './pokemon'
 const URL_ = 'http://localhost:4174'
 test.beforeEach(({ context }) => context.routeWebSocket(/supabase/, () => {}))
 /** Stands in for Supabase so the sign-in and sync flows can be driven without an account. */
@@ -48,14 +49,14 @@ test('a photo taken with no signal uploads later and appears on the other phone'
   await q.getByRole('button', { name: /^Open photo/ }).click(); await q.getByRole('button', { name: 'Delete' }).click(); await q.getByRole('button', { name: 'Delete photo' }).click(); await expect.poll(() => b.files.size).toBe(0); await one.close(); await two.close()
 })
 test('two phones play a whole battle, through a tunnel, and agree on the winner', async ({ browser }) => {
-  test.setTimeout(60000)
+  test.setTimeout(90000)
   const b = backend(), one = await browser.newContext(), two = await browser.newContext(); for (const id of [376, 255, 150, 94]) b.rows.set('settingsmon-' + id, { trip_id: 't', collection: 'settings', id: 'mon-' + id, data: { id: 'mon-' + id, found: '2030-01-01' }, deleted: false })
-  for (const [c, n] of [[one, 'one'], [two, 'two']] as const) { await c.routeWebSocket(/supabase/, () => {}); await c.route('https://raw.githubusercontent.com/**', r => r.abort()); await b.attach(c, n) }
+  for (const [c, n] of [[one, 'one'], [two, 'two']] as const) { await c.routeWebSocket(/supabase/, () => {}); await stubSets(c); await b.attach(c, n) }
   const p = await signIn(one), q = await signIn(two, 'right', 'second@example.com'); for (const x of [p, q]) { await expect(x.getByRole('heading', { name: 'Stamp book' })).toBeVisible(); await x.goto(URL_ + '/#/battle') }
-  const team = async (x: typeof p, go: string) => { for (const n of ['Metagross', 'Torchic', 'Mewtwo']) await x.getByRole('button', { name: new RegExp(n) }).click(); await x.getByRole('button', { name: go }).click() }
+  const team = async (x: typeof p, go: string) => { for (const n of ['Metagross', 'Torchic', 'Mewtwo']) await pick(x, n); await x.getByRole('button', { name: go }).click() }
   await p.getByLabel('Your trainer name').fill('Red'); await p.getByRole('button', { name: 'Challenge the other phone' }).click(); await team(p, 'Send the challenge'); await expect(p.getByText('Waiting for your rival')).toBeVisible()
   await q.getByLabel('Your trainer name').fill('Blue'); await expect(q.getByText('Red challenges you!')).toBeVisible({ timeout: 12000 }); await q.getByRole('button', { name: 'Accept the challenge' }).click(); await team(q, 'Start the battle')
-  const story = (x: typeof p) => x.locator('section[aria-label=Battle] > button').first(), choose = async (x: typeof p) => { await x.evaluate(() => { const g = document.querySelector('section[aria-label=Battle]'); const a = [...(g?.querySelectorAll('ul button') ?? [])].find(e => !(e as HTMLButtonElement).disabled) as HTMLElement | undefined; const more = g?.querySelector('span.text-beni')?.parentElement; (more ?? a)?.click() }) }
+  const story = (x: typeof p) => x.locator('section[aria-label=Battle] > button').first(), choose = async (x: typeof p) => { await x.evaluate(async () => { const box = () => document.querySelector('section[aria-label=Battle]'); for (let i = 0; i < 60; i++) { const more = box()?.querySelector('span.text-beni[aria-hidden]')?.parentElement; if (!more) break; more.click(); await new Promise(r => setTimeout(r)) } const all = [...(box()?.querySelectorAll<HTMLButtonElement>('ul button') ?? [])].filter(e => !e.disabled); all[Math.floor(Math.random() * all.length)]?.click() }) }
   await expect(story(p)).toBeVisible({ timeout: 10000 })
   // Phone one goes into a tunnel, chooses, reloads, and comes out again.
   b.ctl.itemsDown = 'one'; for (let i = 0; i < 4 && !(await p.getByText('No signal. Your move is saved').isVisible()); i++) { await choose(p); await p.waitForTimeout(300) } await expect(p.getByText('No signal. Your move is saved')).toBeVisible({ timeout: 8000 })
@@ -64,7 +65,7 @@ test('two phones play a whole battle, through a tunnel, and agree on the winner'
   const over = (x: typeof p) => x.getByRole('button', { name: 'Battle again' }).isVisible()
   // The live connection is stubbed out here, so nudge each phone to look for the other's move.
   for (let i = 0; i < 400 && !((await over(p)) && (await over(q))); i++) { for (const x of [p, q]) { await choose(x); await x.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))) } await p.waitForTimeout(30) }
-  const says = await story(p).textContent(); expect(says).toMatch(/^(Red|Blue) wins the battle!/); expect(await story(q).textContent()).toBe(says)
+  const says = await story(p).textContent(); expect(says).toMatch(/^(Red|Blue) won the battle!/); expect(await story(q).textContent()).toBe(says)
   await expect.poll(() => [...b.rows.values()].filter(r => r.collection === 'games').map(r => r.data.result).sort()).toEqual(['lost', 'won'])
   await p.getByRole('button', { name: 'Back to the lobby' }).click(); await expect(p.getByText(/Your record: (1 won, 0 lost|0 won, 1 lost)/)).toBeVisible(); await one.close(); await two.close()
 })

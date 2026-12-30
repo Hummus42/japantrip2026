@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Session } from '@supabase/supabase-js'
 import '@fontsource/shippori-mincho/latin-600.css'
@@ -14,8 +14,9 @@ import { supabase, supabaseRemote } from './lib/remote'
 import type { Backup, Coll, Day, Item, Settings } from './lib/types'
 import { Dialog, Picture } from './components/ui'
 import { Dex, foundCount, PageHidden } from './components/Hidden'
-import Battle, { ChallengeBar, forgetLocalBattle } from './components/Battle'
-import { MONS, spriteUrl } from './lib/hidden'
+import { ChallengeBar, forgetLocalBattle } from './components/ChallengeBar'
+import { saveForOffline } from './lib/offline'
+import { MONS, shinies } from './lib/hidden'
 import { Editor } from './components/Editor'
 import Home from './views/Home'
 import { DayList, DayPage, PrintView } from './views/Days'
@@ -26,6 +27,8 @@ import { BackupPage, Budget, FoodNotes, Lists, readBackup, Search } from './view
 
 const CACHE = 'winter-escape:v1:', TRIP = 'winter-escape:trip', LAST = 'winter-escape:last-user'
 const route = () => location.hash.replace(/^#\/?/, '').split('/')
+// The battle simulator is large, so it loads only when that page opens. The offline worker still keeps a copy.
+const Battle = lazy(() => import('./components/Battle'))
 const TABS = [['', 'Today'], ['days', 'Days'], ['map', 'Map'], ['bookings', 'Bookings'], ['shop', 'Shopping']], MORE = [['photos', 'Our photos'], ['battle', 'Pokémon battle'], ['hotels', 'Hotels'], ['budget', 'Budget'], ['lists', 'Checklists'], ['food', 'Food and notes'], ['search', 'Search'], ['print', 'Print view'], ['backup', 'Backup and settings']]
 const SYNC = { device: 'This device only', synced: 'Synced', saving: 'Saving', offline: 'Offline, will sync later', error: 'Could not sync, retrying' }
 
@@ -40,13 +43,14 @@ function Shell({ store, snaps, me, signOut }: { store: Store; snaps: Snaps; me: 
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), fast ? 1000 : 30000); return () => clearInterval(t) }, [fast])
   useEffect(() => { const f = () => { if (document.visibilityState === 'visible') { setNow(Date.now()); void store.refresh(); void snaps.flush() } }; document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [store, snaps])
   useEffect(() => { document.title = settings?.title ?? 'Our Winter Escape' }, [settings?.title])
-  // Loading them once lets the offline worker keep a copy, so the hunt works on the plane too.
-  useEffect(() => { if (!navigator.serviceWorker?.controller) return; const t = setTimeout(() => MONS.forEach(m => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = spriteUrl(m) }), 5000); return () => clearTimeout(t) }, [])
+  // Runs shortly after opening, and again when a new shiny is unlocked.
+  const unlocked = [...shinies(data.settings)].join()
+  useEffect(() => { const t = setTimeout(() => void saveForOffline(unlocked ? unlocked.split(',').map(Number) : []), 4000); return () => clearTimeout(t) }, [unlocked])
   const say = useCallback((text: string, undo?: () => void) => { clearTimeout(timer.current); setToast({ text, undo }); timer.current = setTimeout(() => setToast(null), 7000) }, [])
   if (!settings || !days.length) return <Welcome store={store} loading={!!signOut && sync === 'device'} failed={sync === 'error' || sync === 'offline'} signOut={signOut} />
   const ctx: Ctx = { store, data, settings, days, now, route: r, sync, pending, storageFailed, signOut, me, snaps, say, edit: (coll, item, isNew = false) => setEd({ coll, item, isNew }), ask: (text, action, run) => setQ({ text, action, run }) }
   const page = r[0], active = page === 'day' ? 'days' : page
-  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage />, dex: <Dex />, battle: <Battle />, photos: <AlbumPage /> }[page] ?? <Home />
+  const view = { '': <Home />, days: <DayList />, day: <DayPage key={r[1]} n={Number(r[1])} />, print: <PrintView />, bookings: <Bookings key={r[1]} start={r[1]} />, hotels: <Hotels />, shop: <Shopping />, map: <MapPage />, budget: <Budget />, lists: <Lists />, food: <FoodNotes />, search: <Search />, backup: <BackupPage />, dex: <Dex />, battle: <Suspense fallback={<p role="status" className="p-8">Loading the battle…</p>}><Battle /></Suspense>, photos: <AlbumPage /> }[page] ?? <Home />
   return (
     <AppCtx.Provider value={ctx}>
       <header className="noprint sticky top-0 z-30 border-b border-line bg-paper pt-[env(safe-area-inset-top)]"><div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8"><a href="#/" className="flex items-center gap-2.5 font-display text-lg font-semibold"><i aria-hidden className="size-4 rounded-full bg-beni" />{settings.heading}</a>

@@ -88,7 +88,10 @@ Forty Pokémon are hidden around the app. Who hides where is in `src/lib/hidden.
 
 ### Pokémon battle
 
-The Pokémon you find can battle, on two phones or by passing one back and forth. The rules are in `src/lib/battle.ts`. Each phone saves only its own choices, and both work out the same match from them, so a move made without signal can arrive later. Raise `BATTLE_VERSION` whenever a rule or number changes.
+Every Pokémon from generations 1 to 4, on two phones or by passing one back and forth. Battles run on Pokémon Showdown's simulator (`@pkmn/sim`, MIT) with generation 4 rules at level 100. Finding a hidden Pokémon unlocks its shiny.
+
+- `src/lib/battle.ts` runs a match. Each phone saves only its own choices, and both work out the same match from them, so a move made without signal can arrive later. Raise `BATTLE_VERSION` in `src/lib/games.ts` whenever the rules or the simulator change.
+- Smogon's sets are copyrighted by Smogon and its contributors, so they are not stored here. `src/data/battle-index.json` only points to them, and phones read them from the public [pkmn/smogon](https://github.com/pkmn/smogon) collection at a fixed version. `node scripts/make-battle-index.mjs <commit>` rebuilds it, along with the few sets made for this game.
 
 ## Credits
 

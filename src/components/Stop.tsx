@@ -4,7 +4,7 @@ import type { Activity, CityKey } from '../lib/types'
 import { mapsUrl, toUsd, usd, yen } from '../lib/format'
 import { endOf, startOf } from '../lib/time'
 import { PHOTOS } from '../lib/photos'
-import { foundCount, Hidden } from './Hidden'
+import { Hidden } from './Hidden'
 import { Nearby } from './Nearby'
 import { AddPhotos, StopPhotos } from './Snaps'
 import { Tickets } from './Tickets'
@@ -41,7 +41,7 @@ export function Stop({ a, city }: { a: Activity; city: CityKey }) {
           {a.notes && <p className="mt-2 whitespace-pre-line border-t border-line pt-2">{a.notes}</p>}
           <Nearby a={a} />
           <StopPhotos a={a} />
-          {a.transport === 'train' && res && foundCount(data.settings) > 0 && <a className="btn mt-2" href="#/battle">Pokémon battle for the ride</a>}
+          {a.transport === 'train' && res && <a className="btn mt-2" href="#/battle">Pokémon battle for the ride</a>}
           <div className="float-right mt-1"><AddPhotos date={a.date} act={a.id} /></div>
           <details className="mt-1"><summary className="link list-none text-sm">Details and directions</summary>
             <dl className="clear-both grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 pb-1">

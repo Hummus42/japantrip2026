@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 const FILE = 'src/data/sample-trip.json'
-test.beforeEach(async ({ context }) => { await context.route('https://tiles.openfreemap.org/**', r => r.abort()); await context.route('https://raw.githubusercontent.com/**', r => r.abort()) })
+import { pick, stubSets } from './pokemon'
+test.beforeEach(async ({ context }) => { await context.route('https://tiles.openfreemap.org/**', r => r.abort()); await stubSets(context) })
 async function open(page: Page, at = '2030-02-02T09:30:00+09:00') {
   await page.clock.install({ time: new Date(at) }); await page.goto('/')
   await page.setInputFiles('#import', FILE); await expect(page.getByRole('heading', { name: 'Stamp book' })).toBeVisible()
@@ -84,12 +85,17 @@ test('photos can be added to a stop and a day, viewed, captioned, moved and dele
   await expect(page.locator('#stop-a2 li, #stop-a2').getByRole('button', { name: /^Open photo/ })).toHaveCount(1); await v.getByRole('button', { name: 'Close' }).click(); await page.goto('/#/photos'); await expect(page.getByRole('button', { name: 'Open photo: Gate at dusk' })).toBeVisible()
   await page.getByRole('button', { name: 'Open photo: Gate at dusk' }).click(); await v.getByRole('button', { name: 'Delete' }).click(); await v.getByRole('button', { name: 'Delete photo' }).click(); await expect(v).toHaveCount(0); await expect(page.getByText('2 photos')).toBeVisible(); expect(errors).toEqual([])
 })
-test('two people can battle on one phone, and a reload keeps the match', async ({ page }) => {
-  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); await open(page); await page.goto('/#/battle'); await expect(page.getByText('Find a hidden Pokémon first')).toBeVisible()
-  for (const h of ['shop', 'food']) { await page.goto('/#/' + h); await page.getByRole('button', { name: 'Something is hiding here' }).click() }
-  await page.goto('/#/battle'); await expect(page.getByText('Two phones')).toHaveCount(0); await page.getByLabel('First player').fill('Red'); await page.getByLabel('Second player').fill('Blue'); await page.getByRole('button', { name: 'Play on this phone' }).click()
-  for (const go of ['Next, Blue', 'Start the battle']) { await page.getByRole('button', { name: /Delibird/ }).click(); await page.getByRole('button', { name: /Munchlax/ }).click(); await page.getByRole('button', { name: go }).click() }
-  const story = page.locator('section[aria-label=Battle] > button').first(); await story.click(); await page.getByRole('button', { name: 'I’m Red' }).click(); await page.getByRole('button', { name: /^Present/ }).click(); await expect(page.getByText('Blue’s turn')).toBeVisible(); await page.reload(); await page.getByRole('button', { name: 'I’m Blue' }).click()
-  await page.getByRole('button', { name: 'Switch Pokémon' }).click(); await page.getByRole('button', { name: /^Munchlax/ }).click(); await expect(story).toContainText('Blue sent out Munchlax!'); for (let i = 0; i < 8 && !(await page.getByText('Red’s turn').isVisible()); i++) await story.click()
-  await expect(page.getByText('Red’s turn')).toBeVisible(); await page.getByRole('button', { name: 'Leave battle' }).click(); await page.getByRole('dialog').getByRole('button', { name: 'Leave battle' }).click(); await expect(page.getByRole('button', { name: 'Play on this phone' })).toBeVisible(); expect(errors).toEqual([])
+test('two people can battle on one phone, with shinies they found, and a reload keeps the match', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); await open(page); await page.goto('/#/shop'); await page.getByRole('button', { name: 'Something is hiding here' }).click(); await expect(page.getByText('Its shiny is unlocked')).toBeVisible()
+  await page.goto('/#/battle'); await expect(page.getByText('Shinies unlocked: 1')).toBeVisible(); await expect(page.getByText('Two phones')).toHaveCount(0); await page.getByLabel('First player').fill('Red'); await page.getByLabel('Second player').fill('Blue'); await page.getByRole('button', { name: 'Play on this phone' }).click()
+  await page.getByLabel('Generation').selectOption('shiny'); await expect(page.locator('main ul button:has-text("Shiny")')).toHaveCount(1); await page.getByLabel('Generation').selectOption('')
+  await page.getByLabel('Search Pokémon').fill('Delibird'); await page.getByRole('button', { name: /Delibird/ }).click(); const d = page.getByRole('dialog', { name: 'Delibird' }); await expect(d.getByLabel('Shiny')).toBeChecked(); await expect(d.getByRole('button', { name: 'Use' })).toHaveCount(3); await d.getByRole('button', { name: 'Use' }).first().click()
+  await pick(page, 'Munchlax'); await pick(page, 'Kyogre'); await page.getByRole('button', { name: 'Next, Blue' }).click(); await page.getByRole('button', { name: 'Fill with random picks' }).click(); await page.getByRole('button', { name: 'Start the battle' }).click()
+  const story = page.locator('section[aria-label=Battle] > button').first(), skip = async (to: string) => { for (let i = 0; i < 40 && !(await page.getByText(to).isVisible()); i++) { await story.click(); await page.waitForTimeout(20) } }
+  await skip('Red’s turn'); await page.getByRole('button', { name: 'I’m Red' }).click(); await page.getByRole('button', { name: 'Switch Pokémon' }).click(); await page.getByRole('button', { name: /^Kyogre/ }).click(); await expect(page.getByText('Blue’s turn')).toBeVisible(); await page.reload(); await page.getByRole('button', { name: 'I’m Blue' }).click()
+  await page.locator('section[aria-label=Battle] ul button:enabled').first().click(); await skip('Red’s turn'); await expect(page.getByText('Red’s turn')).toBeVisible(); await page.getByRole('button', { name: 'Leave battle' }).click(); await page.getByRole('dialog').getByRole('button', { name: 'Leave battle' }).click(); await expect(page.getByRole('button', { name: 'Play on this phone' })).toBeVisible(); expect(errors).toEqual([])
+})
+test('the offline copy installs, and the trip and battles open with no signal', async ({ page, context }) => {
+  await open(page); expect(await page.evaluate(async () => { const r = await navigator.serviceWorker.register('./sw.js'), w = (r.installing ?? r.active)!; if (w.state !== 'activated') await new Promise<void>(ok => { w.onstatechange = () => { if (['activated', 'redundant'].includes(w.state)) ok() } }); return w.state })).toBe('activated')
+  await page.reload(); await context.setOffline(true); await page.reload(); await expect(page.getByRole('heading', { name: 'Stamp book' })).toBeVisible(); await page.goto('/#/battle'); await expect(page.getByRole('button', { name: 'Play on this phone' })).toBeVisible()
 })

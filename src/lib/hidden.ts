@@ -48,8 +48,13 @@ const list: [spot: string, name: string, id: number, line: string, shiny?: boole
 /** Where each sprite's drawing starts and ends in its 80 px box, so they all peek out by the same amount. */
 const BOX: Record<number, [top: number, bottom: number]> = { 94: [17, 63], 133: [18, 57], 134: [18, 62], 135: [18, 59], 149: [6, 72], 150: [15, 69], 196: [18, 62], 197: [18, 61], 225: [20, 62], 248: [8, 72], 251: [22, 55], 255: [22, 58], 257: [9, 72], 282: [9, 70], 327: [18, 60], 347: [20, 60], 359: [16, 64], 376: [18, 62], 382: [16, 63], 396: [23, 56], 445: [8, 72], 446: [21, 59], 448: [14, 67], 471: [18, 62], 492: [28, 53], 494: [18, 62], 609: [13, 67], 653: [22, 58], 666: [12, 68], 722: [25, 54], 778: [20, 60], 794: [0, 80], 869: [17, 62], 884: [8, 71], 932: [30, 56], 1009: [8, 76], 10041: [2, 77], 10079: [0, 80], 10198: [1, 78], 10253: [28, 54] }
 export const MONS: Mon[] = list.map(([spot, name, id, line, shiny]) => ({ key: 'mon-' + id, name, id, line, spot, shiny }))
+/** Finding one unlocks its shiny for battles. Special forms unlock the ordinary species. */
+const SPECIES: Record<number, number> = { 10041: 130, 10079: 384, 10253: 194, 10198: 12 }
+export const battleNum = (m: Mon) => SPECIES[m.id] ?? m.id
+export const shinies = (settings: Record<string, unknown>) => new Set(MONS.filter(m => settings[m.key]).map(battleNum))
 export const monAt = (spot: string) => MONS.find(m => m.spot === spot)
 const WINDOW = 56, PEEK = 15
 export const peekY = (m: Mon) => WINDOW - PEEK - BOX[m.id][0]
 export const standY = (m: Mon) => WINDOW - BOX[m.id][1]
+export const spriteFor = (num: number, shiny: boolean) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${num}.png`
 export const spriteUrl = (m: Mon) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${m.shiny ? 'shiny/' : ''}${m.id}.png`
